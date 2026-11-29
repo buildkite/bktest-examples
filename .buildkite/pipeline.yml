@@ -579,17 +579,16 @@ steps:
   - group: ":golang: Go"
     steps:
       - label: ":golang: Go test"
+        key: go-test
         parallelism: 2
         commands:
           - cd go
-          - go install gotest.tools/gotestsum@v1.13.0
           - bktest run
         plugins:
           - tests#v1.3.0:
               test-runner: gotest
               result-path: tmp/gotest-result.jsonl
-              suite-slug: *examples_suite
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
               tags:
                 - "language.name=go"
                 - "test.framework.name=go-test"
