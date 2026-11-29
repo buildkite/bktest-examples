@@ -24,7 +24,8 @@ Copy this step into your pipeline's `steps` list:
 
 ### What to change
 
-<List only what readers need to adapt: paths, authentication, or runner settings. Link manifests, collector config, and pool worker templates instead of pasting them. If the example has multiple steps, show each one verbatim and say when to use it.>
+- <List only what readers need to adapt: paths, authentication, or runner settings. If readers can skip mise, say which tools to install instead. Link manifests, collector config, and pool worker templates instead of pasting them. If the example has multiple steps, show each one verbatim and say when to use it.>
+- `client-version` pins the Test Engine Client version. This repository sets `BKTEST_VERSION` to test other releases. In your pipeline, you can use a plain version, such as `client-version: "3.7.0"`.
 
 ## Run locally
 
@@ -39,4 +40,4 @@ Copy this step into your pipeline's `steps` list:
 <Optional: note constraints that affect this setup. Link shared notes instead of repeating them.>
 ````
 
-Link to the relevant [shared notes](example-notes.md) for OpenTelemetry, Test Scheduler pools, or OIDC token lifetime. Follow the voice guidance in [AGENTS.md](../AGENTS.md).
+Keep the version note when the step sets `client-version`, and use the step's default in the plain version example. Link to the relevant [shared notes](example-notes.md) for OpenTelemetry, Test Scheduler pools, or OIDC token lifetime. Follow the voice guidance in [AGENTS.md](../AGENTS.md).

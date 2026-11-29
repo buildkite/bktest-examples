@@ -36,7 +36,8 @@ Copy this step into your pipeline's `steps` list:
 ### What to change
 
 - On the first run, the Tests Buildkite plugin creates a test suite named after your pipeline if no suite with that slug exists. To upload to an existing suite, add your pipeline to that suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc). Set `suite-slug` if the suite's slug differs from your pipeline's. See [OIDC token lifetime](../docs/example-notes.md#oidc-token-lifetime) for jobs that need a different token lifetime.
-- Put [mise.toml](mise.toml) where you run Go tests. If that's your repository root, remove `cd go` and set the mise plugin's `dir` to `.`. For another subdirectory, change both paths to match.
+- Put [mise.toml](mise.toml) where you run Go tests. If that's your repository root, remove `cd go` and set the mise plugin's `dir` to `.`. For another subdirectory, change both paths to match. If you don't use mise, install [`gotestsum`](https://github.com/gotestyourself/gotestsum) before `bktest run`.
+- `client-version` pins the Test Engine Client version. This repository sets `BKTEST_VERSION` to test other releases. In your pipeline, you can use a plain version, such as `client-version: "3.7.0"`.
 
 ## Run locally
 

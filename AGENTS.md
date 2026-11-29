@@ -9,7 +9,7 @@ Customers copy config, not tests. Keep steps, collector config, and manifests mi
 - Use `<runner>/` for the simplest setup: the Tests Buildkite plugin with built-in upload when it supports the runner's result format, otherwise a collector. Name variants `-collector`, `-otel`, or `-<feature>`. Keep OpenTelemetry in `-otel` examples.
 - Keep harness flags, release overrides, verification, and debug output in `.buildkite/`. Use the pinned Tests plugin and set `client-version: "${BKTEST_VERSION:-3.7.0}"` when it installs `bktest` so release builds can override the pin.
 - Upload examples to the shared `bktest-examples` suite. Keep test names and scopes unique across examples so their results don't merge. The failure demo uses `bktest-examples-failures`.
-- Keep `.buildkite/pipeline.yml` green. Never add `soft_fail` or failing or random tests to it. Put intended failures only in `.buildkite/failures.yml`.
+- Keep `.buildkite/pipeline.yml` green. Never add `soft_fail`, random tests, or tests that fail every attempt. Use `.buildkite/failures.yml` for tests that are meant to stay failed after retries.
 - After changing an example or bumping the Test Engine Client or a collector, create a Buildkite API or UI build with `VERIFY_RESULTS=true` and read **Verify Test Engine results**. Update `.buildkite/expected-results.json` only for intended result changes. See [.buildkite/README.md](.buildkite/README.md).
 
 ## Voice
