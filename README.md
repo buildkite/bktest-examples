@@ -8,7 +8,7 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 
 | Runner | Example | What it shows |
 | --- | --- | --- |
-| RSpec | [Test collector](./rspec/README.md) · [OpenTelemetry](./rspec-otel/README.md) | Parallel jobs and `pool run` with a persistent runner; collector-configured OpenTelemetry with HTTP, Active Record, and Redis spans |
+| RSpec | [Test collector](./rspec/README.md) · [OpenTelemetry](./rspec-otel/README.md) | Parallel jobs and `pool run` with a persistent runner; collector-configured OpenTelemetry with Active Record spans |
 | Minitest | [Test collector](./ruby-minitest/README.md) | Custom runner that splits test files |
 | Cucumber | [Test collector](./cucumber/README.md) | Parallel jobs |
 | Jest | [Test collector](./jest/README.md) · [OpenTelemetry](./jest-otel/README.md) | Parallel jobs, retries, and `pool run` with a fresh process per batch; manual, HTTP, and fetch spans |
