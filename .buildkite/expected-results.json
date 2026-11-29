@@ -21,7 +21,7 @@
   ":pytest: pytest (tag filters)": {"passed": 3, "skipped": 1},
   ":pytest: pytest (Test Scheduler pool)": {"passed": 4, "skipped": 1},
   ":pytest: pytest (Test Scheduler pool, persistent runner)": {"passed": 4, "skipped": 1},
-  ":pytest: pytest (OpenTelemetry)": {"passed": 1},
+  ":pytest: pytest (OpenTelemetry)": {"passed": 2},
   ":swift: Swift: XCTest (test-collector-swift)": {"passed": 2, "skipped": 1},
   ":swift: XCUITest shard %n": {"passed": 2},
   ":android: Android": {"passed": 3, "skipped": 2},
