@@ -1,13 +1,11 @@
 {
   "name": "bktest-examples-cypress",
-  "version": "1.0.0",
-  "description": "Cypress configuration example for Buildkite Test Engine Client",
-  "license": "MIT",
-  "devDependencies": {
-    "buildkite-test-collector": "1.16.1",
-    "cypress": "^15.18.1"
-  },
+  "private": true,
   "scripts": {
     "test": "cypress run"
+  },
+  "devDependencies": {
+    "buildkite-test-collector": "1.16.1",
+    "cypress": "15.18.1"
   }
 }
