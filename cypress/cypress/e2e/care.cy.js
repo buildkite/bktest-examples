@@ -5,10 +5,5 @@ describe('plant care', () => {
       cy.contains('summary', 'Watering').click();
       cy.contains('Water when the soil is dry.').should('be.visible');
     });
-
-    it.skip('starts with the watering guide closed', () => {
-      cy.visit('cypress/fixtures/care.html');
-      cy.get('details').should('not.have.attr', 'open');
-    });
   });
 });

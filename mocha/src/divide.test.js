@@ -6,9 +6,5 @@ describe('divide', () => {
     it('returns the quotient of six and two', () => {
       assert.equal(divide(6, 2), 3);
     });
-
-    it.skip('keeps the fractional part of a quotient', () => {
-      assert.equal(divide(5, 2), 2.5);
-    });
   });
 });

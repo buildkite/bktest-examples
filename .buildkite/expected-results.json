@@ -11,7 +11,7 @@
   ":jest: Jest": {"passed": 3, "pending": 1},
   ":jest: Jest (OpenTelemetry)": {"passed": 1},
   ":jest: Jest (Test Scheduler pool)": {"passed": 3, "pending": 1},
-  ":cypress: Cypress": {"passed": 2, "unknown": 1},
+  ":cypress: Cypress": {"passed": 2},
   ":playwright: Playwright": {"passed": 3, "skipped": 1},
   ":playwright: Playwright (OpenTelemetry)": {"passed": 1},
   ":playwright: Playwright (Test Scheduler pool)": {"passed": 3, "skipped": 1},
@@ -26,5 +26,6 @@
   ":android: Android": {"passed": 3, "skipped": 2},
   ":gradle: Kotlin / Java": {"passed": 9},
   ":golang: Go test": {"passed": 6},
-  ":rust: Rust / nextest": {"passed": 3}
+  ":rust: Rust / nextest": {"passed": 3},
+  ":rspec: bktest retry fixture": {"failed": 1, "passed": 1}
 }

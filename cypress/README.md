@@ -6,7 +6,7 @@ Split Cypress specs across parallel jobs with bktest. The JavaScript test collec
 
 Copy the `Cypress` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). bktest doesn't read Cypress results, so the collector is the only way to upload them, and bktest can't retry or mute tests.
 
-The step runs in the `cypress/included` Docker image, which supplies Cypress and its Linux dependencies.
+The step runs in the `cypress/included` Docker image, which supplies Cypress and its Linux dependencies. Match the image tag to the Cypress version in [package.json](./package.json) because `CYPRESS_INSTALL_BINARY=0` makes Cypress use the binary from the image.
 
 ## Test collector
 
