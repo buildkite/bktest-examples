@@ -6,6 +6,8 @@ Discover Android JVM test classes with Gradle once, then split them across paral
 
 Copy the `Discover JVM tests` and `Android` steps from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt them](../README.md#adapt-a-step). Discovery dry-runs `testDebugUnitTest` in every module and saves the class lists as artifacts. The Docker plugin mounts `buildkite-agent` so each shard can download those artifacts and mounts `bktest` to split the classes inside the Android SDK container.
 
+Keep `client-os: linux` so the Tests plugin downloads the client for the container. Set `client-arch` if the container and agent architectures differ.
+
 ## Test collector
 
 Use JDK 17 or later, Android SDK 34, and Gradle 8.3 or later. Copy [test-splitting.gradle.kts](./test-splitting.gradle.kts) to your project root and add `apply(from = "test-splitting.gradle.kts")` to the root `build.gradle.kts`. Apply collector plugin 0.4.1 in each module with JVM tests, as in [app/build.gradle.kts](./app/build.gradle.kts). See [Android](https://buildkite.com/docs/pipelines/configure/tests/test-collection/android-collectors#android).

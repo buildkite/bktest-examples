@@ -533,6 +533,7 @@ steps:
               test-cmd: "./gradlew --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
               suite-slug: *examples_suite
               upload-results: false
+              client-os: linux
               client-version: *bktest_version
           - docker#v5.14.0:
               image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a

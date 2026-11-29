@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CartTest {
     private final List<String> cart = new ArrayList<>();
@@ -18,10 +20,11 @@ class CartTest {
         assertEquals(List.of("kite", "string"), cart);
     }
 
-    @Test
-    void recordsOneCartItem() {
-        cart.add("kite");
-        assertEquals(1, cart.size());
+    @ParameterizedTest
+    @ValueSource(strings = {"kite", "string"})
+    void containsAddedCartItem(String item) {
+        cart.add(item);
+        assertTrue(cart.contains(item));
     }
 
     @Nested
