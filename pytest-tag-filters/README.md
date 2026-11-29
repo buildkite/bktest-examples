@@ -8,12 +8,17 @@ Copy the `pytest (tag filters)` step from [pipeline.yml](../.buildkite/pipeline.
 
 ## Test collector
 
-Add `buildkite-test-collector` to your test dependencies, as in [setup.py](./setup.py), and tag your tests:
+Add `buildkite-test-collector` to your test dependencies, as in [requirements.txt](./requirements.txt), and tag your tests:
 
 ```python
+import pytest
+
+from blog import profile_path
+
+
 @pytest.mark.execution_tag("component", "frontend")
-def test_user_login():
-    assert True
+def test_blog_profile_links_to_the_user():
+    assert profile_path("ada") == "/users/ada"
 ```
 
 See [execution tags](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector-upload-custom-tags-for-test-executions).
@@ -23,6 +28,6 @@ See [execution tags](https://buildkite.com/docs/pipelines/configure/tests/test-c
 Use Python from `mise.toml` and run these commands from this directory. Running pytest directly runs every test; only bktest applies the filter.
 
 ```bash
-pip install -e '.[dev]'
+pip install -r requirements.txt
 pytest
 ```

@@ -1,5 +1,5 @@
-import pytest
+from invoice import total_with_fee
 
-@pytest.mark.execution_tag("custom.tag.from", "test decorator")
-def test_add():
-    assert 1 + 1 == 2
+
+def test_invoice_total_includes_service_fee():
+    assert total_with_fee(28, 3) == 31

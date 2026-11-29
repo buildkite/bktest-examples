@@ -16,7 +16,7 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 | Cypress | [Test collector](./cypress/README.md) | Parallel jobs and Linux browser setup |
 | Mocha | [Test collector](./mocha/README.md) | Custom runner that splits test files |
 | Vitest | [Test collector (5)](./vitest/README.md) · [Test collector (4)](./vitest-4/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; hook, manual, HTTP, and fetch spans |
-| pytest | [Test collector](./pytest/README.md) · [OpenTelemetry](./pytest-otel/README.md) · [Tag filters](./pytest-tag-filters/README.md) | xdist, both `pool run` modes, and tag filters; collector-configured OpenTelemetry with SQLite and HTTP spans |
+| pytest | [Test collector](./pytest/README.md) · [OpenTelemetry](./pytest-otel/README.md) · [Tag filters](./pytest-tag-filters/README.md) | xdist, both `pool run` modes, and tag filters; collector-configured OpenTelemetry with SQLite spans |
 | XCTest / XCUITest | [SwiftPM test collector](./swift-xctest/README.md) · [Xcode OpenTelemetry](./swift-xcuitest/README.md) | SwiftPM on Linux without bktest; build once and split classes across Macs |
 | Android JVM / JUnit | [Test collector](./android/README.md) | Gradle class discovery and a custom runner |
 | Kotlin and Java / JUnit, Kotest | [Test collector](./gradle-jvm/README.md) | Kotlin DSL and Groovy DSL builds, Gradle class discovery, and a custom runner |

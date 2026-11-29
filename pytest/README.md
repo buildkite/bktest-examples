@@ -14,14 +14,14 @@ For either pool example, copy the planner and its template, then [adapt the pair
 
 ## Test collector
 
-Add `buildkite-test-collector` to your test dependencies, as in [setup.py](./setup.py), and pytest loads it automatically. [tests/conftest.py](./tests/conftest.py) adds execution tags. See [pytest collector](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector).
+Add `buildkite-test-collector` to your test dependencies, as in [requirements.txt](./requirements.txt), and pytest loads it automatically. See [pytest collector](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector).
 
 ## Run locally
 
 Use Python from `mise.toml` and run these commands from this directory:
 
 ```bash
-pip install -e '.[dev]'
+pip install -r requirements.txt
 pytest
 pytest -n 3 # with three xdist workers
 ```
