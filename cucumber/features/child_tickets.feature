@@ -9,6 +9,3 @@ Feature: Child tickets
     Scenario: charges the child rate starting at age five
       When a visitor aged 5 buys a ticket
       Then the ticket costs 8 dollars
-
-    Scenario: discounts tickets for school groups
-      Given school group pricing is not available yet
