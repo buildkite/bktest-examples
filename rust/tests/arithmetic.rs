@@ -6,12 +6,6 @@ fn adds_two_positive_integers() {
 }
 
 #[test]
-fn adding_zero_preserves_the_offset() {
+fn adds_zero_to_a_negative_number() {
     assert_eq!(add(-9, 0), -9);
-}
-
-#[test]
-#[ignore = "Example of an ignored test"]
-fn adds_at_the_signed_integer_limit() {
-    assert_eq!(add(i32::MAX - 1, 1), i32::MAX);
 }
