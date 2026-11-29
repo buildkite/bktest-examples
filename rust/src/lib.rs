@@ -5,7 +5,7 @@ pub fn add(left: i32, right: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn adds() {
+    fn adds_mixed_sign_integers() {
         assert_eq!(super::add(-2, 5), 3);
     }
 }
