@@ -1,21 +1,26 @@
-# Test Engine example notes
+# Example notes
+
+These notes apply to several examples.
 
 ## OpenTelemetry
 
-OpenTelemetry collection is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison). Review what your instrumentation records, since spans can include URLs or database statements.
+OpenTelemetry support is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so check what your instrumentation records.
 
-Set `BUILDKITE_TESTS_OTLP_RELAY` to send the collector's spans through the Test Engine Client. The relay forwards spans to Test Engine and refreshes its upload token. `BUILDKITE_TESTS_OTLP_RELAY_BATCHING` sends spans in fewer requests. See [Relay OpenTelemetry traces](https://github.com/buildkite/bktest/tree/v3.7.0#relay-opentelemetry-traces).
+Set `BUILDKITE_TESTS_OTLP_RELAY: "true"` to send spans through the Test Engine Client, which forwards them to Test Engine and refreshes the upload token. `BUILDKITE_TESTS_OTLP_RELAY_BATCHING: "true"` sends fewer, larger requests. See [Relay OpenTelemetry traces](https://github.com/buildkite/bktest/tree/v3.7.0#relay-opentelemetry-traces).
 
-Use one upload method per test run. When a collector uploads results, set `upload-results: false` on the Tests Buildkite plugin. The client can still read runner results for retries without uploading them again.
+## One upload method
+
+Upload each test run once. When a test collector uploads the results, set `upload-results: false` on the Tests Buildkite plugin. The client still reads the results to retry failed tests.
 
 ## Test Scheduler pools
 
-Copy the planner step and its worker template. The planner discovers tests and uploads worker steps. Each worker requests batches from the pool. Workers can start a new test process for each batch or keep a process running if the runner supports it.
+A planner step discovers tests and uploads workers from a template. Each worker takes batches from the pool until none are left.
 
-- Use the same Test Engine Client version (3.7.0 or later) and discovery settings in both jobs. Keep the worker template path relative to the planner's working directory.
-- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG` in the worker template so it inherits the planner's suite. Keep the pool ID and fallback flag so workers can run if planning falls back to a local split.
-- Keep the commands that unset `BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planner and workers. The client then requests a token with the job identity claims Test Scheduler needs. In fresh-process workers, also keep the command that unsets `BUILDKITE_ANALYTICS_TOKEN` so the collector uses the client's upload token.
+- Use Test Engine Client 3.7.0 or later, with the same version and discovery settings in the planner and workers.
+- Keep the template path relative to the planner's working directory.
+- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG`, the pool ID, and the fallback flag in the template.
+- Keep the `unset` commands. Test Scheduler needs a token with job claims, which the client requests when the plugin's token is unset.
 
 ## OIDC token lifetime
 
-The Tests Buildkite plugin requests a two-hour token before your commands run and doesn't refresh it. If your organization has a lower [OIDC lifetime limit](https://buildkite.com/docs/platform/limits#platform-and-organization-level-limits), set `oidc-lifetime` in seconds within that limit. The token must last through setup, tests, and upload. An upload can fail after expiry even if the job passes.
+The Tests Buildkite plugin requests a two-hour OIDC token before your commands run, and doesn't refresh it. If your organization [caps tokens lower](https://buildkite.com/docs/platform/limits#platform-and-organization-level-limits), set `oidc-lifetime` to a number of seconds within the cap, or the job fails before tests run. An upload after the token expires fails, even if the job passes.
