@@ -1,6 +1,5 @@
 require "rake/testtask"
 
 Rake::TestTask.new do |t|
-  t.test_files = FileList["**/*_test.rb"]
-  t.test_files = ENV["TEST_FILES"].split(" ") if ENV["TEST_FILES"]
+  t.test_files = ENV["TEST_FILES"]&.split || FileList["test/**/*_test.rb"]
 end

@@ -75,7 +75,7 @@ steps:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "bundle exec rake test TEST_FILES='{{testExamples}}'"
-              test-file-pattern: "**/*_test.rb"
+              test-file-pattern: "test/**/*_test.rb"
               suite-slug: *examples_suite
               upload-results: false
               client-version: *bktest_version
