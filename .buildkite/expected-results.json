@@ -4,7 +4,7 @@
   ":rspec: RSpec (OpenTelemetry)": {"passed": 3},
   ":ruby: Minitest": {"passed": 1},
   ":cucumber: Cucumber": {"passed": 4},
-  ":mocha: Mocha": {"passed": 2, "pending": 1},
+  ":mocha: Mocha": {"passed": 2},
   ":vitest: Vitest 4": {"passed": 1, "pending": 1, "skipped": 2},
   ":vitest: Vitest": {"passed": 2, "skipped": 1},
   ":vitest: Vitest (OpenTelemetry)": {"passed": 1},

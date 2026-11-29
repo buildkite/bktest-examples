@@ -27,4 +27,6 @@ npm ci
 npm test
 ```
 
+Mocha lists `it.skip` as pending in its console output. The collector doesn't record that result in Test Engine.
+
 Without `BUILDKITE_ANALYTICS_TOKEN`, the collector reports a missing token and does not upload results; local assertions still run.
