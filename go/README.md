@@ -35,7 +35,7 @@ Copy this step into your pipeline's `steps` list:
 
 ### What to change
 
-- Add an [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc) for your pipeline. The test suite defaults to your pipeline slug. Set `suite-slug` only if your suite uses a different slug. See [OIDC token lifetime](../docs/example-notes.md#oidc-token-lifetime) for jobs that need a different token lifetime.
+- On the first run, the Tests Buildkite plugin creates a test suite named after your pipeline if no suite with that slug exists. To upload to an existing suite, add your pipeline to that suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc). Set `suite-slug` if the suite's slug differs from your pipeline's. See [OIDC token lifetime](../docs/example-notes.md#oidc-token-lifetime) for jobs that need a different token lifetime.
 - Put [mise.toml](mise.toml) where you run Go tests. If that's your repository root, remove `cd go` and set the mise plugin's `dir` to `.`. For another subdirectory, change both paths to match.
 
 ## Run locally

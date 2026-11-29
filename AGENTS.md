@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Customers copy these examples, the Buildkite docs link to them, and Matt uses the pipeline to test bktest and test collector releases.
+
 Customers copy config, not tests. Keep steps, collector config, and manifests minimal and idiomatic, and use small, plain tests.
 
 - Keep every step in `.buildkite/pipeline.yml` ready to paste. Show each step verbatim in its example's README and update both together. The `cd` is for this repo; use a location prefix when tests run in a subdirectory.
@@ -12,4 +14,4 @@ Customers copy config, not tests. Keep steps, collector config, and manifests mi
 
 ## Voice
 
-Use US English, sentence-case headings, serial commas, and “and” instead of “&.” Write in active voice, one idea per sentence. Contractions are fine; avoid “we” and “our” in reference text. Capitalize product names (Test Engine, Test Engine Client, Tests Buildkite plugin), lowercase feature names, and format commands such as `bktest` as code.
+Use US English, sentence-case headings, serial commas, and "and" instead of "&". Write in active voice, one idea per sentence. Contractions are fine; avoid “we” and “our” in reference text. Capitalize product names (Test Engine, Test Engine Client, Tests Buildkite plugin), lowercase feature names, and format commands such as `bktest` as code.
