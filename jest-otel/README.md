@@ -1,6 +1,6 @@
 # Jest OpenTelemetry
 
-Send Jest results to Test Engine as OpenTelemetry spans, with manual, HTTP, and fetch child spans, through bktest's OTLP relay.
+Send Jest results to Test Engine as OpenTelemetry spans, with a child span for a `fetch` request, through bktest's OTLP relay.
 
 ## Pipeline
 
@@ -15,15 +15,9 @@ OpenTelemetry collection is experimental. Child spans count toward your plan's [
 ## Expected traces
 
 ```text
-test.execution "captures a manual child span"
-└── process order
-
-test.execution "captures an HTTP request"
-└── GET (HTTP client)
-    └── GET (HTTP server)
+test.execution "fetches a widget catalog in Jest"
+└── GET (undici client)
 ```
-
-The fetch test has the same client and server pair, with the client span from undici instrumentation.
 
 ## Run locally
 

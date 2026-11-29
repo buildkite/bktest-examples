@@ -1,6 +1,6 @@
 # Vitest OpenTelemetry
 
-Send Vitest results to Test Engine as OpenTelemetry spans, with hook, manual, HTTP, and fetch child spans, through bktest's OTLP relay.
+Send Vitest results to Test Engine as OpenTelemetry spans, with a child span for a `fetch` request, through bktest's OTLP relay.
 
 ## Pipeline
 
@@ -17,16 +17,10 @@ OpenTelemetry collection is experimental. Child spans count toward your plan's [
 ## Expected traces
 
 ```text
-test.execution "captures an HTTP request"
-├── vitest.test.runner.test.beforeEach
-│   └── seed order
+test.execution "fetches inventory availability in Vitest"
 └── vitest.test.runner.test.callback
-    └── GET (HTTP client)
-        └── GET (HTTP server)
-            └── handle health
+    └── GET (undici client)
 ```
-
-The manual test has `process order` under its callback, and the fetch test has an undici client and HTTP server pair. Every test has the `seed order` hook.
 
 ## Run locally
 

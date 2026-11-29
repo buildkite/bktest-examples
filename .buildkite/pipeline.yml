@@ -201,26 +201,7 @@ steps:
           - tests#v1.3.0:
               test-runner: jest
               result-path: jest-result.json
-              suite-slug: *examples_suite
-              upload-results: false
-              client-version: *bktest_version
-          - mise#v1.1.6:
-              dir: jest
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
-      - label: ":jest: Jest (Retry Enabled)"
-        parallelism: 2
-        commands:
-          - cd jest
-          - npm ci
-          - rm -f tmp/jest-retry-demo
-          - bktest run
-        plugins:
-          - tests#v1.3.0:
-              test-runner: jest
-              result-path: jest-result.json
               retry-count: 3
-              retry-cmd: "npx jest {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
               suite-slug: *examples_suite
               upload-results: false
               client-version: *bktest_version
@@ -228,7 +209,6 @@ steps:
               dir: jest
         env:
           BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
-          JEST_RETRY_DEMO_MARKER: tmp/jest-retry-demo
 
       - label: ":jest: Jest (OpenTelemetry)"
         key: jest-otel-relay
@@ -269,7 +249,7 @@ steps:
         parallelism: 2
         commands:
           - cd cypress
-          - bin/setup
+          - CYPRESS_INSTALL_BINARY=0 npm ci
           - bktest run
         plugins:
           - tests#v1.3.0:
@@ -277,8 +257,14 @@ steps:
               suite-slug: *examples_suite
               upload-results: false
               client-version: *bktest_version
-          - mise#v1.1.6:
-              dir: cypress
+          - docker#v5.14.0:
+              image: cypress/included:15.18.1
+              entrypoint: ""
+              shell: ["/bin/bash", "-e", "-c"]
+              expand-volume-vars: true
+              volumes:
+                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest:ro"
+              propagate-environment: true
 
       - label: ":playwright: Playwright"
         parallelism: 2

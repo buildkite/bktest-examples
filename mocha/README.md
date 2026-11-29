@@ -12,7 +12,7 @@ The test collector uploads results, so keep `upload-results: false`.
 
 ## Test collector
 
-Add `buildkite-test-collector` and `mocha-multi-reporters` to your dependencies and copy [reporter-config.json](./reporter-config.json). It enables the console reporter and `buildkite-test-collector/mocha/reporter`. Keep `token_name: "BUILDKITE_ANALYTICS_TOKEN"` in the collector options.
+Add `buildkite-test-collector` and `mocha-multi-reporters` to your dependencies and copy [reporter-config.json](./reporter-config.json). It enables the console reporter and `buildkite-test-collector/mocha/reporter`.
 
 Mocha 12 requires collector 1.16.1 or later and `mocha-multi-reporters` 1.5.2 or later.
 
@@ -27,4 +27,4 @@ npm ci
 npm test
 ```
 
-Both tests pass deterministically. Without `BUILDKITE_ANALYTICS_TOKEN`, the collector reports a missing token and does not upload results; local assertions still run.
+Without `BUILDKITE_ANALYTICS_TOKEN`, the collector reports a missing token and does not upload results; local assertions still run.
