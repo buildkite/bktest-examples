@@ -1,10 +1,12 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    buildkite-test_collector (2.17.1)
+    buildkite-test_collector (2.17.2)
       concurrent-ruby
+      logger
     concurrent-ruby (1.3.8)
     diff-lcs (1.6.0)
+    logger (1.7.0)
     rspec (3.13.0)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -28,13 +30,14 @@ PLATFORMS
   x86_64-linux-gnu
 
 DEPENDENCIES
-  buildkite-test_collector (= 2.17.1)
+  buildkite-test_collector (= 2.17.2)
   rspec (~> 3.13)
 
 CHECKSUMS
-  buildkite-test_collector (2.17.1) sha256=ad205eea2400815b059a03ec350f45bd9c762a4c5f4e09bbd3bd97b1159621e9
+  buildkite-test_collector (2.17.2) sha256=7d2dd8e27826abd43eb0b1501dbacccc11536d64efa2cb5b95cd0497b497c743
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
   diff-lcs (1.6.0) sha256=a1e7f7b272962f8fc769358ad00001b87cdcf32ba349d6c70c6b544613d2da2e
+  logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   rspec (3.13.0) sha256=d490914ac1d5a5a64a0e1400c1d54ddd2a501324d703b8cfe83f458337bab993
   rspec-core (3.13.3) sha256=25136507f4f9cf2e8977a2851e64e438b4331646054e345998714108745cdfe4
   rspec-expectations (3.13.3) sha256=0e6b5af59b900147698ea0ff80456c4f2e69cac4394fbd392fbd1ca561f66c58
