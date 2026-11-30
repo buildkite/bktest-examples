@@ -1,0 +1,14 @@
+steps:
+  - label: ":rspec: Compare Scheduler hosts for one pool"
+    command: bash .buildkite/scheduler-pool-parity.sh
+    env:
+      BUILDKITE_TEST_ENGINE_POOL_ID: "$BUILDKITE_TEST_ENGINE_POOL_ID"
+      BUILDKITE_TEST_ENGINE_POOL_FALLBACK: "$BUILDKITE_TEST_ENGINE_POOL_FALLBACK"
+    plugins:
+      - tests#v1.3.0:
+          test-runner: rspec
+          suite-slug: "$BUILDKITE_TEST_ENGINE_SUITE_SLUG"
+          upload-results: false
+          client-version: "${BKTEST_VERSION:-3.7.0}"
+      - mise#v1.1.6:
+          dir: rspec
