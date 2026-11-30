@@ -18,10 +18,17 @@ API = "https://api.buildkite.com/v2"
 PIPELINE = f"{API}/organizations/buildkite/pipelines/bktest-examples"
 SUITE = f"{API}/analytics/organizations/buildkite/suites/bktest-examples"
 NO_RESULTS = {
-    ":pipeline:", ":swift: XCUITest build and discover", ":android: Discover JVM tests",
-    ":gradle: Discover Kotlin / Java tests",
-    ":rspec: Plan RSpec pool", ":jest: Plan Jest pool", ":playwright: Plan Playwright pool",
-    ":pytest: Plan pytest pool", ":pytest: Plan persistent pytest pool",
+    "swift-xcuitest-build", "android-discover", "gradle-jvm-discover",
+    "rspec-pool-plan", "jest-pool-plan", "playwright-pool-plan",
+    "pytest-pool-plan", "pytest-persistent-pool-plan",
+}
+# Workers have no step key so a planner retry can upload the template again.
+POOL_WORKERS = {
+    ":rspec: RSpec (Test Scheduler pool)": "rspec-pool-workers",
+    ":jest: Jest (Test Scheduler pool)": "jest-pool-workers",
+    ":playwright: Playwright (Test Scheduler pool)": "playwright-pool-workers",
+    ":pytest: pytest (Test Scheduler pool)": "pytest-pool-workers",
+    ":pytest: pytest (Test Scheduler pool, persistent runner)": "pytest-persistent-pool-workers",
 }
 API_ERRORS = (OSError, ValueError, KeyError, TypeError)
 next_request = 0
@@ -80,32 +87,38 @@ def job_ids(build_number, verifier_job_id):
         page, _ = get(url)
         for job in page["items"]:
             if job["type"] == "script" and not job.get("retried"):
-                if job.get("step_key") == "verify-results":
+                key = job.get("step_key")
+                if key == "verify-results":
                     found_verifier |= job["id"] == verifier_job_id
                     continue
                 if not job.get("started_at") or (verifier_job_id and not job.get("finished_at")):
                     die(f"BUILD INCOMPLETE: {job['name']}: {job.get('state', 'not started')}")
-                label = re.sub(r"XCUITest shard \d+", "XCUITest shard %n", job["name"])
-                jobs.setdefault(label, []).append(job["id"])
+                # The upload job is configured in Buildkite, not in pipeline.yml.
+                if key in NO_RESULTS or (not key and job["name"] == ":pipeline:"):
+                    continue
+                key = key or POOL_WORKERS.get(job["name"])
+                if not key:
+                    die(f"CONFIG ERROR: step has no key: {job['name']}")
+                jobs.setdefault(key, []).append(job["id"])
         url = page["links"].get("next")
     if verifier_job_id and not found_verifier:
         die("BUILD INCOMPLETE: current job is not the verifier")
-    return {label: ids for label, ids in jobs.items() if label not in NO_RESULTS}
+    return jobs
 
 
 def pool_fallbacks(build_number, jobs):
     fallbacks = set()
-    for label, ids in jobs.items():
-        if "(Test Scheduler pool" not in label:
+    for key, ids in jobs.items():
+        if not key.endswith("-pool-workers"):
             continue
         for job_id in ids:
             log, _ = get(f"{PIPELINE}/builds/{build_number}/jobs/{job_id}/log")
             content = log["content"]
             if not isinstance(content, str) or not content:
-                raise ValueError(f"no log content for {label}: job {job_id}")
+                raise ValueError(f"no log content for {key}: job {job_id}")
             if "Using local fallback" in content:
-                print(f"FALLBACK: {label}: job {job_id} used a local split")
-                fallbacks.add(label)
+                print(f"FALLBACK: {key}: job {job_id} used a local split")
+                fallbacks.add(key)
     return fallbacks
 
 
@@ -145,7 +158,7 @@ def main(argv=None):
     retry_deadline = time.monotonic() + args.timeout
     if not os.environ.get("BUILDKITE_API_TOKEN"):
         die("AUTH ERROR: set BUILDKITE_API_TOKEN to a token with read_builds, read_suites, and read_build_logs")
-    expected = {label: +Counter(results) for label, results in
+    expected = {key: +Counter(results) for key, results in
                 json.loads(Path(__file__).with_name("expected-results.json").read_text()).items()}
 
     try:
@@ -160,15 +173,15 @@ def main(argv=None):
     if unknown:
         die(f"CONFIG ERROR: steps without expectations: {sorted(unknown)}")
     missing = expected.keys() - jobs.keys()
-    for label in sorted(missing):
-        print(f"NOT RUN: {label}")
+    for key in sorted(missing):
+        print(f"NOT RUN: {key}")
     if not jobs:
         die("BUILD INCOMPLETE: no examples to check")
     try:
         fallbacks = pool_fallbacks(args.build, jobs)
     except API_ERRORS as error:
         die(f"API ERROR: cannot read pool worker logs: {error}")
-    expected = {label: expected[label] for label in jobs}
+    expected = {key: expected[key] for key in jobs}
     wanted_total = sum(expected.values(), Counter())
 
     started = time.monotonic()
@@ -190,33 +203,33 @@ def main(argv=None):
     counts, pending = {}, list(jobs)
     while True:
         error = None
-        for label in pending:
+        for key in pending:
             try:
-                counts[label] = sum((recorded(build, job_id) for job_id in jobs[label]), Counter())
+                counts[key] = sum((recorded(build, job_id) for job_id in jobs[key]), Counter())
             except API_ERRORS as err:
                 error = err
-        pending = [label for label in jobs if label not in counts or expected[label] - counts[label]]
+        pending = [key for key in jobs if key not in counts or expected[key] - counts[key]]
         if not pending or time.monotonic() + args.interval > retry_deadline:
             break
         print(f"WAIT: results still deficient for {pending}", flush=True)
         time.sleep(args.interval)
     if error:
         die(f"API ERROR: {error}")
-    mismatches = {label for label in expected if counts[label] != expected[label]}
-    for label, wanted in expected.items():
-        if label in mismatches:
-            got = counts[label]
+    mismatches = {key for key in expected if counts[key] != expected[key]}
+    for key, wanted in expected.items():
+        if key in mismatches:
+            got = counts[key]
             verdict = "MISSING" if not got else "DUPLICATE" if not (wanted - got) else "MISMATCH"
-            print(f"{verdict}: {label}: expected {dict(wanted)}, recorded {dict(got)}")
-        elif label not in fallbacks:
-            print(f"OK: {label}")
+            print(f"{verdict}: {key}: expected {dict(wanted)}, recorded {dict(got)}")
+        elif key not in fallbacks:
+            print(f"OK: {key}")
     elapsed = time.monotonic() - started
     unverified = missing | fallbacks | mismatches
     print(f"{'FAIL' if unverified else 'PASS'}: build {args.build}, "
           f"{len(unverified)}/{len(expected) + len(missing)} examples unverified, elapsed {elapsed:.1f}s")
     if mismatches:
         print("Recorded counts (review before updating expected-results.json):")
-        print(json.dumps({label: dict(got) for label, got in counts.items()}, indent=2))
+        print(json.dumps({key: dict(got) for key, got in counts.items()}, indent=2))
     return 1 if unverified else 0
 
 

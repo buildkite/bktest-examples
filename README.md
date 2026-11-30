@@ -27,13 +27,9 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 
 Copy the example's step from [pipeline.yml](./.buildkite/pipeline.yml), then:
 
-1. Set `suite-slug` to your test suite, and add an [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc) that allows your pipeline.
-1. Replace `client-version: *bktest_version` with a bktest version, such as `"3.7.0"`.
-1. Remove `cd <example>`, and remove the example directory from repository-relative paths such as `artifact_paths`.
-1. Remove the `mise` plugin if your agents already have the language runtime. Otherwise, set its `dir:` to the directory where mise should run (for example, `.` for a root-level `mise.toml`).
-1. Remove `BUILDKITE_ANALYTICS_LOCATION_PREFIX` if your tests run from the repository root. Otherwise, set it to their directory.
-1. Remove any `export BUILDKITE_ANALYTICS_KEY=...` line. These examples share one test suite, so some steps give each job its own run. Your build ID is the right run key.
-1. Check your organization's OIDC lifetime limit. The Tests Buildkite plugin defaults to a two-hour token issued before setup, matching Buildkite's default maximum. Set `oidc-lifetime` within your organization's limit if it is lower. The plugin does not refresh its token. If your collector uses that token, it must last through setup, tests, and uploads; uploads after expiry can fail without failing the job.
+1. Results go to the suite named after your pipeline. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+1. Match `cd`, the mise plugin's `dir`, and repository-relative paths to your layout. Set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test directory if it isn't the repository root.
+1. Use `oidc-lifetime` if your organization has a lower [OIDC token lifetime limit](./docs/example-notes.md#oidc-token-lifetime).
 
 > [!IMPORTANT]
 > Use one result upload method per test run. When a test collector uploads results, keep `upload-results: false` to avoid duplicate test executions. The Go and Rust examples use bktest's built-in upload instead.
@@ -42,7 +38,7 @@ Copy the example's step from [pipeline.yml](./.buildkite/pipeline.yml), then:
 
 Copy the planning step and its worker template, then [adapt both](#adapt-a-step). Set `suite-slug` in the planner only; keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG` in the template so it inherits the planner's suite at upload.
 
-Use the same bktest version (3.7.0 or later) for both. In your pipeline, replace `*bktest_version` in the planner and `${BKTEST_VERSION:-3.7.0}` in the template with the same literal version, such as `"3.7.0"`. The template already defaults to `3.7.0` without `BKTEST_VERSION`; this repository uses that variable to test other releases across the whole pipeline.
+Use the same bktest version (3.7.0 or later) for both. In your pipeline, replace `${BKTEST_VERSION:-3.7.0}` in both the planner and the template with the same literal version, such as `"3.7.0"`. The template already defaults to `3.7.0` without `BKTEST_VERSION`; this repository uses that variable to test other releases across the whole pipeline.
 
 Keep the planner's `--pipeline-upload` path relative to its working directory, and match discovery settings such as the test file pattern and location prefix in both jobs. Keep both the pool ID and the fallback flag in the template so workers can still run when planning falls back to a local split. Remove `--pool-lease-max-attempts 2` from the planner: the examples set a low cap to demonstrate multiple leases on tiny suites, but your pool can use the server default.
 

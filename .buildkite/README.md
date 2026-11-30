@@ -1,6 +1,8 @@
 # Check recorded results
 
-The daily `main` build checks Test Engine results. For release testing, set `VERIFY_RESULTS=true` in a new Buildkite API or UI build (and `BKTEST_VERSION` to test another bktest release), then read **Verify Test Engine results**. PR builds skip it.
+The daily `main` build checks Test Engine results. For release testing, set `VERIFY_RESULTS=true` in a new Buildkite API or UI build, then read **Verify Test Engine results**. PR builds skip it.
+
+Set `BKTEST_VERSION` on the new build to run every example on another Test Engine Client release, such as a release candidate. The pool examples require `3.7.0` or later. When bumping the default, run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root and update every version default it finds, including those in `failures.yml` and the pool worker templates.
 
 The step uses a [Buildkite workload identity](https://buildkite.com/docs/apis/workload-identity-federation/buildkite-agents) scoped to the examples pipeline and suite, with `read_builds`, `read_suites`, and `read_build_logs`.
 
