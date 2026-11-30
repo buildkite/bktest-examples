@@ -9,6 +9,8 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Reads the JUnit XML report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:
@@ -44,5 +46,7 @@ pytest
 ```
 
 ## Limits
+
+Don't install `buildkite-test-collector` with this setup. When `bktest` can import it, the client switches to JSON results, and the collector can upload the same results again. For collector uploads, use the [pytest test collector example](../pytest-collector/) instead.
 
 Tag filters require the Python test collector.

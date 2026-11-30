@@ -9,6 +9,8 @@ This example:
 - Runs Vitest with `bktest run` in one job. Add `parallelism` to split tests across jobs.
 - Uploads results through the test collector. Keep both the collector and JSON reporters and `includeTaskLocation` in [vitest.config.js](vitest.config.js).
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:

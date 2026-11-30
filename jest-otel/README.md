@@ -1,6 +1,6 @@
 # Jest OpenTelemetry
 
-Send Jest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../jest/) and [JSON collector](../jest-collector/) setups.
+Send Jest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../jest/) and [test collector](../jest-collector/) setups.
 
 ## How it works
 

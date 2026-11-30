@@ -9,6 +9,8 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Reads the JSON report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:
@@ -25,7 +27,6 @@ Copy this step into your pipeline:
     - tests#v1.3.0:
         test-runner: jest
         result-path: jest-result.json
-        location-prefix: jest
         client-version: "${BKTEST_VERSION:-3.7.0}"
     - mise#v1.1.6:
         dir: jest
@@ -34,7 +35,6 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`.
-- **Location prefix:** set `location-prefix` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** change `result-path` to write the Jest report to a different path.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

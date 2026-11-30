@@ -1,6 +1,6 @@
 # Vitest OpenTelemetry
 
-Send Vitest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../vitest/) and [JSON collector](../vitest-collector/) setups.
+Send Vitest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../vitest/) and [test collector](../vitest-collector/) setups.
 
 ## How it works
 

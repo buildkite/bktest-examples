@@ -9,6 +9,8 @@ This example:
 - Splits spec files across two jobs with `bktest run`.
 - Uploads results through the test collector. Keep both reporters in [playwright.config.js](playwright.config.js). The collector uploads results, and the JSON reporter writes the report that `bktest` reads.
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:

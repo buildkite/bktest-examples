@@ -1,6 +1,6 @@
 # Adapt a Test Scheduler pool
 
-Copy the planning step and its worker template, then [adapt both](../README.md#use-an-example). Set `suite-slug` in the planner only; keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG` in the template so it inherits the planner's suite at upload.
+Copy the planning step and its worker template, then [adapt both](example-notes.md). Set `suite-slug` in the planner only; keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG` in the template so it inherits the planner's suite at upload.
 
 Use the same bktest version (3.7.0 or later) for both. In your pipeline, replace `${BKTEST_VERSION:-3.7.0}` in both the planner and the template with the same literal version, such as `"3.7.0"`. The template already defaults to `3.7.0` without `BKTEST_VERSION`; this repository uses that variable to test other releases across the whole pipeline.
 

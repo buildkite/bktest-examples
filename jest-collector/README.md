@@ -10,6 +10,8 @@ This example:
 - Uploads results through the test collector. Add the package from [package.json](package.json) and keep its reporter and `testLocationInResults` in [jest.config.js](jest.config.js).
 - Retries failures up to three times. Keep `retry-cmd` with `{{testExamples}}` to retry only in files containing a failed test. The default retry command in version 3.7.0 omits it.
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:

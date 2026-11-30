@@ -1,6 +1,6 @@
 # RSpec OpenTelemetry
 
-Send RSpec results and Active Record spans to Test Engine with the Ruby test collector. See also the [quick start](../rspec/README.md) and [JSON collector](../rspec-collector/README.md) setups.
+Send RSpec results and Active Record spans to Test Engine with the Ruby test collector. See also the [quick start](../rspec/README.md) and [test collector](../rspec-collector/README.md) setups.
 
 ## How it works
 

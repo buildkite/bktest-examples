@@ -12,7 +12,6 @@ steps:
           - tests#v1.3.0:
               test-runner: rspec
               result-path: tmp/rspec.json
-              location-prefix: rspec
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: rspec
@@ -105,7 +104,6 @@ steps:
               test-runner: cucumber
               test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
               result-path: tmp/cucumber.json
-              location-prefix: cucumber
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: cucumber
@@ -161,7 +159,6 @@ steps:
           - tests#v1.3.0:
               test-runner: vitest
               result-path: tmp/vitest-results.json
-              location-prefix: vitest
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: vitest
@@ -219,7 +216,6 @@ steps:
           - tests#v1.3.0:
               test-runner: jest
               result-path: jest-result.json
-              location-prefix: jest
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: jest
@@ -312,7 +308,6 @@ steps:
           - tests#v1.3.0:
               test-runner: playwright
               result-path: tmp/playwright-results.json
-              location-prefix: playwright
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: playwright

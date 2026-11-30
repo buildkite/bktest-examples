@@ -9,6 +9,8 @@ This example:
 - Splits spec files across two jobs with `bktest run`.
 - Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and enable the RSpec hook in [spec_helper.rb](spec/spec_helper.rb).
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:

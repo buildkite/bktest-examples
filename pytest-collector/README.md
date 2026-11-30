@@ -9,6 +9,8 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Uploads results through the test collector. Add the collector to [requirements.txt](requirements.txt). pytest loads it automatically. In [pytest.ini](pytest.ini), `pythonpath = .` lets pytest import `invoice.py` from this directory.
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:

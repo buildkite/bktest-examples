@@ -1,6 +1,6 @@
 # pytest OpenTelemetry
 
-Send pytest results and SQLite spans to Test Engine with the Python test collector. See also the [quick start](../pytest/) and [JSON collector](../pytest-collector/) setups.
+Send pytest results and SQLite spans to Test Engine with the Python test collector. See also the [quick start](../pytest/) and [test collector](../pytest-collector/) setups.
 
 ## How it works
 

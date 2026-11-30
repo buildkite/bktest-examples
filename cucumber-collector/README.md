@@ -9,6 +9,8 @@ This example:
 - Splits features across two jobs with `bktest run`.
 - Uploads results through the test collector. Add the gem from [Gemfile](Gemfile) and enable the Cucumber hook in [env.rb](features/support/env.rb).
 
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
 ## Pipeline step
 
 Copy this step into your pipeline:
