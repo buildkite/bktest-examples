@@ -1,5 +1,6 @@
 {
-  "rspec": {"passed": 6, "skipped": 1},
+  "rspec": {"passed": 2, "skipped": 1},
+  "rspec-collector": {"passed": 6, "skipped": 1},
   "rspec-pool-workers": {"passed": 6, "skipped": 1},
   "rspec-otel": {"passed": 1},
   "minitest": {"passed": 2, "pending": 1},

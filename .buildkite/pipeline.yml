@@ -8,9 +8,24 @@ steps:
           - cd rspec
           - bundle install
           - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: rspec
+              result-path: tmp/rspec.json
+              location-prefix: rspec
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: rspec
+
+      - label: ":rspec: RSpec (test collector)"
+        key: rspec-collector
+        parallelism: 2
+        commands:
+          - cd rspec-collector
+          - bundle install
+          - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: rspec
-          BUILDKITE_TESTS_OTLP_RELAY: "true"
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: rspec-collector
         plugins:
           - tests#v1.3.0:
               test-runner: rspec
@@ -18,14 +33,14 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: rspec
+              dir: rspec-collector
 
       # Plan once, then upload the workers with the pool ID and fallback flag.
       # The small lease cap demonstrates multiple leases on these tiny suites.
       - label: ":rspec: Plan RSpec pool"
         key: rspec-pool-plan
         commands:
-          - cd rspec
+          - cd rspec-collector
           # Planning can load the specs to discover individual examples.
           - bundle install
           # Scheduler requests need job identity claims that the plugin's token lacks.
@@ -38,7 +53,7 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: rspec
+              dir: rspec-collector
 
       - label: ":rspec: RSpec (OpenTelemetry)"
         key: rspec-otel
@@ -62,11 +77,11 @@ steps:
         key: minitest
         parallelism: 2
         commands:
-          - cd ruby-minitest
+          - cd minitest
           - bundle install
           - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: ruby-minitest
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: minitest
         plugins:
           - tests#v1.3.0:
               test-runner: custom
@@ -75,7 +90,7 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: ruby-minitest
+              dir: minitest
 
       - label: ":cucumber: Cucumber"
         key: cucumber
