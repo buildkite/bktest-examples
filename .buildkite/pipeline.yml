@@ -1,16 +1,8 @@
-# To run every example on another bktest release, such as a release candidate,
-# set BKTEST_VERSION on a new build. The pool examples require 3.7.0 or later.
-# Keep this default in sync with the standalone pool worker templates.
-env:
-  BKTEST_VERSION: &bktest_version "${BKTEST_VERSION:-3.7.0}"
-
-common:
-  - &examples_suite "${BUILDKITE_PIPELINE_SLUG}"
-
 steps:
   - group: ":ruby: Ruby"
     steps:
       - label: ":rspec: RSpec"
+        key: rspec
         parallelism: 2
         commands:
           - cd rspec
@@ -22,15 +14,15 @@ steps:
           - tests#v1.3.0:
               test-runner: rspec
               result-path: tmp/rspec.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: rspec
 
       # Plan once, then upload the workers with the pool ID and fallback flag.
       # The small lease cap demonstrates multiple leases on these tiny suites.
       - label: ":rspec: Plan RSpec pool"
+        key: rspec-pool-plan
         commands:
           - cd rspec
           # Planning can load the specs to discover individual examples.
@@ -42,13 +34,13 @@ steps:
           - tests#v1.3.0:
               test-runner: rspec
               result-path: tmp/rspec.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: rspec
 
       - label: ":rspec: RSpec (OpenTelemetry)"
+        key: rspec-otel
         commands:
           - cd rspec-otel
           - bundle install
@@ -59,49 +51,48 @@ steps:
           - tests#v1.3.0:
               test-runner: rspec
               result-path: tmp/rspec.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: rspec-otel
 
       - label: ":ruby: Minitest"
+        key: minitest
         parallelism: 2
         commands:
           - cd ruby-minitest
           - bundle install
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: ruby-minitest
         plugins:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "bundle exec rake test TEST_FILES='{{testExamples}}'"
               test-file-pattern: "test/**/*_test.rb"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: ruby-minitest
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: ruby-minitest
 
       - label: ":cucumber: Cucumber"
+        key: cucumber
         parallelism: 2
         commands:
           - cd cucumber
           - bundle install
           - mkdir -p tmp
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber
         plugins:
           - tests#v1.3.0:
               test-runner: cucumber
               result-path: tmp/cucumber.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: cucumber
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber
 
   - group: ":javascript: JavaScript"
     steps:
@@ -112,18 +103,17 @@ steps:
           - cd mocha
           - npm ci
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: mocha
         plugins:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "npx mocha {{testExamples}} --reporter mocha-multi-reporters --reporter-options configFile=reporter-config.json"
               test-file-pattern: "src/**/*.test.js"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: mocha
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: mocha
 
       - label: ":vitest: Vitest 4"
         key: vitest-4
@@ -131,6 +121,8 @@ steps:
           - cd vitest-4
           - npm ci
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-4
         plugins:
           - tests#v1.3.0:
               test-runner: vitest
@@ -138,13 +130,10 @@ steps:
               test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
               retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
               result-path: tmp/vitest-results.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: vitest-4
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-4
 
       - label: ":vitest: Vitest"
         key: vitest
@@ -152,6 +141,8 @@ steps:
           - cd vitest
           - npm ci
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest
         plugins:
           - tests#v1.3.0:
               test-runner: vitest
@@ -159,20 +150,16 @@ steps:
               test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
               retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
               result-path: tmp/vitest-results.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: vitest
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest
 
       - label: ":vitest: Vitest (OpenTelemetry)"
         key: vitest-otel-relay
         commands:
           - cd vitest-otel
           - npm ci
-          - export BUILDKITE_ANALYTICS_KEY="$$BUILDKITE_BUILD_ID-vitest-otel-$$BUILDKITE_JOB_ID"
           - bktest run
         env:
           BUILDKITE_TESTS_OTLP_RELAY: "true"
@@ -185,38 +172,36 @@ steps:
               test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
               retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
               result-path: tmp/vitest-results.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: vitest-otel
 
       - label: ":jest: Jest"
+        key: jest
         parallelism: 2
         commands:
           - cd jest
           - npm ci
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
         plugins:
           - tests#v1.3.0:
               test-runner: jest
               result-path: jest-result.json
               retry-count: 3
               retry-cmd: "npx jest {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: jest
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
 
       - label: ":jest: Jest (OpenTelemetry)"
         key: jest-otel-relay
         commands:
           - cd jest-otel
           - npm ci
-          - export BUILDKITE_ANALYTICS_KEY="$$BUILDKITE_BUILD_ID-jest-otel-$$BUILDKITE_JOB_ID"
           - bktest run
         env:
           BUILDKITE_TESTS_OTLP_RELAY: "true"
@@ -226,27 +211,27 @@ steps:
           - tests#v1.3.0:
               test-runner: jest
               result-path: jest-result.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: jest-otel
 
       - label: ":jest: Plan Jest pool"
+        key: jest-pool-plan
         commands:
           - cd jest
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
           - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
         plugins:
           - tests#v1.3.0:
               test-runner: jest
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
+              client-version: "${BKTEST_VERSION:-3.7.0}"
 
       - label: ":cypress: Cypress"
+        key: cypress
         parallelism: 2
         commands:
           - cd cypress
@@ -255,9 +240,8 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: cypress
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - docker#v5.14.0:
               image: cypress/included:15.18.1
               entrypoint: ""
@@ -268,23 +252,23 @@ steps:
               propagate-environment: true
 
       - label: ":playwright: Playwright"
+        key: playwright
         parallelism: 2
         commands:
           - cd playwright
           - npm ci
           - npx playwright install --with-deps chromium
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
               result-path: tmp/playwright-results.json
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: playwright
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
 
       - label: ":playwright: Playwright (OpenTelemetry)"
         key: playwright-otel
@@ -292,7 +276,6 @@ steps:
           - cd playwright-otel
           - npm ci
           - npx playwright install --with-deps chromium
-          - export BUILDKITE_ANALYTICS_KEY="$$BUILDKITE_BUILD_ID-playwright-otel-$$BUILDKITE_JOB_ID"
           - bktest run
         env:
           BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright-otel
@@ -303,30 +286,30 @@ steps:
               test-runner: custom
               test-cmd: "npm test -- {{testExamples}}"
               test-file-pattern: "tests/**/*.spec.js"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: playwright-otel
 
       - label: ":playwright: Plan Playwright pool"
+        key: playwright-pool-plan
         commands:
           - cd playwright
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
           - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
               test-file-pattern: "tests/**/*.spec.js"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
+              client-version: "${BKTEST_VERSION:-3.7.0}"
 
   - group: ":python: Python"
     steps:
       - label: ":pytest: pytest"
+        key: pytest
         parallelism: 2
         commands:
           - cd pytest
@@ -336,13 +319,13 @@ steps:
           - tests#v1.3.0:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest
 
       - label: ":pytest: pytest (with xdist)"
+        key: pytest-xdist
         parallelism: 2
         commands:
           - cd pytest
@@ -354,13 +337,13 @@ steps:
           - tests#v1.3.0:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest
 
       - label: ":pytest: pytest (tag filters)"
+        key: pytest-tag-filters
         parallelism: 2
         commands:
           - cd pytest-tag-filters
@@ -371,13 +354,13 @@ steps:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
               tag-filters: "component:frontend"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest-tag-filters
 
       - label: ":pytest: Plan pytest pool"
+        key: pytest-pool-plan
         commands:
           - cd pytest
           # Planning can collect individual tests from files flagged by Test Engine.
@@ -388,13 +371,13 @@ steps:
           - tests#v1.3.0:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest
 
       - label: ":pytest: Plan persistent pytest pool"
+        key: pytest-persistent-pool-plan
         commands:
           - cd pytest
           - pip install -r requirements.txt
@@ -404,9 +387,8 @@ steps:
           - tests#v1.3.0:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest
 
@@ -415,7 +397,6 @@ steps:
         commands:
           - cd pytest-otel
           - pip install -r requirements.txt
-          - export BUILDKITE_ANALYTICS_KEY="$$BUILDKITE_BUILD_ID-python-otel-relay-$$BUILDKITE_JOB_ID"
           - bktest run
         env:
           BUILDKITE_ANALYTICS_OTEL_ENABLED: "true"
@@ -425,15 +406,15 @@ steps:
           - tests#v1.3.0:
               test-runner: pytest
               test-file-pattern: "tests/**/test_*.py"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest-otel
 
   - group: ":apple: iOS / macOS"
     steps:
       - label: ":swift: Swift: XCTest (test-collector-swift)"
+        key: swift-xctest
         commands:
           - cd swift-xctest
           - swift package resolve
@@ -443,7 +424,6 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: custom
-              suite-slug: *examples_suite
               upload-results: false
               install-client: false
           - docker#v5.14.0:
@@ -455,24 +435,19 @@ steps:
 
       - label: ":swift: XCUITest build and discover"
         key: swift-xcuitest-build
-        command: swift-xcuitest/bin/build
+        commands:
+          - swift-xcuitest/bin/build
         agents:
           queue: swift-macos-15-xcode-26-2
         artifact_paths: swift-xcuitest/artifacts/tests.tar.gz
 
       - label: ":swift: XCUITest shard %n"
         key: swift-xcuitest-shards
-        depends_on: swift-xcuitest-build
         parallelism: 2
         commands:
           - buildkite-agent artifact download swift-xcuitest/artifacts/tests.tar.gz . --step swift-xcuitest-build
           - tar -xzf swift-xcuitest/artifacts/tests.tar.gz -C swift-xcuitest/artifacts
           - bktest run --plan-out swift-xcuitest/artifacts/plan.json
-        agents:
-          queue: swift-macos-15-xcode-26-2
-        artifact_paths:
-          - swift-xcuitest/artifacts/results.xcresult/**/*
-          - swift-xcuitest/artifacts/plan.json
         env:
           BUILDKITE_TEST_ENGINE_SELECTOR_FILE: swift-xcuitest/artifacts/selectors.txt
           BUILDKITE_TESTS_OTLP_RELAY: "true"
@@ -481,9 +456,14 @@ steps:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: swift-xcuitest/bin/test {{testExamples}}
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+        depends_on: swift-xcuitest-build
+        agents:
+          queue: swift-macos-15-xcode-26-2
+        artifact_paths:
+          - swift-xcuitest/artifacts/results.xcresult/**/*
+          - swift-xcuitest/artifacts/plan.json
 
   - group: ":android: Android"
     steps:
@@ -492,16 +472,15 @@ steps:
         commands:
           - cd android
           - ./gradlew --no-configuration-cache splitTests -PdiscoverTests
-        artifact_paths:
-          - android/**/build/test-selectors/*.txt
         plugins:
           - docker#v5.14.0:
               image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
               user: "0:0"
+        artifact_paths:
+          - android/**/build/test-selectors/*.txt
 
       - label: ":android: Android"
         key: android
-        depends_on: android-discover
         parallelism: 2
         commands:
           - buildkite-agent artifact download "android/*/test-selectors/*.txt" . --step android-discover
@@ -513,10 +492,9 @@ steps:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "./gradlew --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
-              suite-slug: *examples_suite
               upload-results: false
               client-os: linux
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - docker#v5.14.0:
               image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
               user: "0:0"
@@ -525,6 +503,7 @@ steps:
               volumes:
                 - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest"
               propagate-environment: true
+        depends_on: android-discover
 
   # Gradle runs on the agent, so --no-daemon keeps it from leaving daemons behind.
   - group: ":kotlin: Kotlin / Java"
@@ -536,15 +515,14 @@ steps:
           # With a token, the collector would upload every discovered test as skipped.
           - unset BUILDKITE_ANALYTICS_TOKEN
           - ./gradlew --no-daemon --no-configuration-cache splitTests -PdiscoverTests
-        artifact_paths:
-          - gradle-jvm/**/build/test-selectors/*.txt
         plugins:
           - mise#v1.1.6:
               dir: gradle-jvm
+        artifact_paths:
+          - gradle-jvm/**/build/test-selectors/*.txt
 
       - label: ":gradle: Kotlin / Java"
         key: gradle-jvm
-        depends_on: gradle-jvm-discover
         parallelism: 2
         commands:
           - buildkite-agent artifact download "gradle-jvm/*/test-selectors/*.txt" . --step gradle-jvm-discover
@@ -556,11 +534,11 @@ steps:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "./gradlew --no-daemon --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
-              suite-slug: *examples_suite
               upload-results: false
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: gradle-jvm
+        depends_on: gradle-jvm-discover
 
   - group: ":golang: Go"
     steps:
@@ -590,10 +568,7 @@ steps:
           - cd rust
           - mkdir -p target
           - bin/discover > target/selectors.txt
-          - '"$$BUILDKITE_TEST_ENGINE_CLIENT_PATH" run --plan-out target/plan.json'
-        artifact_paths:
-          - rust/target/plan.json
-          - rust/target/nextest/ci/buildkite.xml
+          - bktest run
         env:
           BUILDKITE_TEST_ENGINE_SELECTOR_FILE: target/selectors.txt
         plugins:
@@ -601,13 +576,14 @@ steps:
               test-runner: custom
               test-cmd: "bin/test {{testExamples}}"
               result-path: target/nextest/ci/buildkite.xml
-              suite-slug: *examples_suite
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
               tags:
                 - "language.name=rust"
                 - "test.framework.name=nextest"
           - mise#v1.1.6:
               dir: rust
+        artifact_paths:
+          - rust/target/nextest/ci/buildkite.xml
 
   # Exercise retries in release builds without putting a fail-once test in an example.
   - label: ":rspec: bktest retry fixture"
@@ -622,8 +598,7 @@ steps:
           test-runner: rspec
           test-file-pattern: forecast_spec.rb
           result-path: tmp/rspec.json
-          suite-slug: *examples_suite
-          client-version: *bktest_version
+          client-version: "${BKTEST_VERSION:-3.7.0}"
           retry-count: 2
       - mise#v1.1.6:
           dir: .buildkite/fixtures/rspec
@@ -633,19 +608,20 @@ steps:
 
   - label: ":mag: Verify Test Engine results"
     key: verify-results
+    commands:
+      - |
+        BUILDKITE_API_TOKEN="$$(.buildkite/workload-identity-token.sh)" || exit $$?
+        export BUILDKITE_API_TOKEN
+        python3 .buildkite/verify-results.py "$$BUILDKITE_BUILD_NUMBER"
+    env:
+      BUILDKITE_CLIENT_ID: "d1f885ba41a081c8955f"
+      BUILDKITE_AUDIENCE: "https://api.buildkite.com/v2/organizations/a98961b7-adc1-41aa-8726-cfb2c46e42e0"
+    plugins:
+      - mise#v1.1.6:
+          dir: pytest
     if: >-
       build.pull_request.id == null &&
       ((build.source == "schedule" && build.branch == "main") ||
        ((build.source == "api" || build.source == "ui") && build.env("VERIFY_RESULTS") == "true"))
-    env:
-      BUILDKITE_CLIENT_ID: "d1f885ba41a081c8955f"
-      BUILDKITE_AUDIENCE: "https://api.buildkite.com/v2/organizations/a98961b7-adc1-41aa-8726-cfb2c46e42e0"
-    command: |
-      BUILDKITE_API_TOKEN="$$(.buildkite/workload-identity-token.sh)" || exit $$?
-      export BUILDKITE_API_TOKEN
-      python3 .buildkite/verify-results.py "$$BUILDKITE_BUILD_NUMBER"
     agents:
       queue: hosted
-    plugins:
-      - mise#v1.1.6:
-          dir: pytest
