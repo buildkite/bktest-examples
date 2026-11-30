@@ -1,14 +1,12 @@
-import Core
 import XCTest
-@testable import ExampleLib
+import ExampleLib
 
 final class PassingTests: XCTestCase {
-    func testAdd() throws {
-        self.tagExecution("custom.tag.from", "execution")
+    func testAddsExampleLibraryValues() {
         XCTAssertEqual(ExampleLib().add(1, 2), 3)
     }
 
-    func testSubtract() throws {
+    func testSubtractsExampleLibraryValues() {
         XCTAssertEqual(ExampleLib().subtract(10, 3), 7)
     }
 }
