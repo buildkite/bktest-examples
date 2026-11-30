@@ -29,7 +29,7 @@ steps:
               dir: rspec
 
       # Plan once, then upload the workers with the pool ID and fallback flag.
-      # The small lease cap demonstrates multiple leases on these tiny suites.
+      # One attempt per lease lets two workers exercise multiple batches.
       - label: ":rspec: Plan RSpec pool"
         commands:
           - cd rspec
@@ -37,7 +37,7 @@ steps:
           - bundle install
           # Scheduler requests need job identity claims that the plugin's token lacks.
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
-          - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+          - bktest pool plan --pool-lease-max-attempts 1 --pipeline-upload pool-workers.yml
         plugins:
           - tests#v1.3.0:
               test-runner: rspec
@@ -75,7 +75,7 @@ steps:
           - tests#v1.3.0:
               test-runner: custom
               test-cmd: "bundle exec rake test TEST_FILES='{{testExamples}}'"
-              test-file-pattern: "**/*_test.rb"
+              test-file-pattern: "test/**/*_test.rb"
               suite-slug: *examples_suite
               upload-results: false
               client-version: *bktest_version
@@ -201,24 +201,6 @@ steps:
           - tests#v1.3.0:
               test-runner: jest
               result-path: jest-result.json
-              suite-slug: *examples_suite
-              upload-results: false
-              client-version: *bktest_version
-          - mise#v1.1.6:
-              dir: jest
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
-      - label: ":jest: Jest (Retry Enabled)"
-        parallelism: 2
-        commands:
-          - cd jest
-          - npm ci
-          - rm -f tmp/jest-retry-demo
-          - bktest run
-        plugins:
-          - tests#v1.3.0:
-              test-runner: jest
-              result-path: jest-result.json
               retry-count: 3
               retry-cmd: "npx jest {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
               suite-slug: *examples_suite
@@ -228,7 +210,6 @@ steps:
               dir: jest
         env:
           BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
-          JEST_RETRY_DEMO_MARKER: tmp/jest-retry-demo
 
       - label: ":jest: Jest (OpenTelemetry)"
         key: jest-otel-relay
@@ -255,7 +236,7 @@ steps:
         commands:
           - cd jest
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
-          - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+          - bktest pool plan --pool-lease-max-attempts 1 --pipeline-upload pool-workers.yml
         plugins:
           - tests#v1.3.0:
               test-runner: jest
@@ -269,7 +250,7 @@ steps:
         parallelism: 2
         commands:
           - cd cypress
-          - bin/setup
+          - CYPRESS_INSTALL_BINARY=0 npm ci
           - bktest run
         plugins:
           - tests#v1.3.0:
@@ -277,8 +258,14 @@ steps:
               suite-slug: *examples_suite
               upload-results: false
               client-version: *bktest_version
-          - mise#v1.1.6:
-              dir: cypress
+          - docker#v5.14.0:
+              image: cypress/included:15.18.1
+              entrypoint: ""
+              shell: ["/bin/bash", "-e", "-c"]
+              expand-volume-vars: true
+              volumes:
+                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest:ro"
+              propagate-environment: true
 
       - label: ":playwright: Playwright"
         parallelism: 2
@@ -326,7 +313,7 @@ steps:
         commands:
           - cd playwright
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
-          - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+          - bktest pool plan --pool-lease-max-attempts 1 --pipeline-upload pool-workers.yml
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
@@ -451,13 +438,9 @@ steps:
         commands:
           - cd swift-xctest
           - swift package resolve
-          # Run XCTest tests (which includes the BuildkiteTestCollector).
-          # The collector auto-loads via XCTest observation and uploads results
-          # when BUILDKITE_ANALYTICS_TOKEN is set.
-          # Use --disable-swift-testing to only run XCTest (not Swift Testing).
           - swift test --disable-swift-testing
         env:
-          BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest","language.name":"swift","custom.tag.from":"upload"}'
+          BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest","language.name":"swift"}'
         plugins:
           - tests#v1.3.0:
               test-runner: custom
@@ -530,15 +513,19 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: custom
-              test-cmd: >-
-                sh -c 'docker run --rm --user 0:0 --volume "$$PWD:/workdir" --workdir /workdir
-                --env BUILDKITE_ANALYTICS_TOKEN --env BUILDKITE_BUILD_ID --env BUILDKITE_JOB_ID
-                --env BUILDKITE_BUILD_NUMBER --env BUILDKITE_BUILD_URL --env BUILDKITE_BRANCH --env BUILDKITE_COMMIT
-                ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
-                ./gradlew --no-configuration-cache --continue splitTests -PtestClasses="$$1"' sh '{{testExamples}}'
+              test-cmd: "./gradlew --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
               suite-slug: *examples_suite
               upload-results: false
+              client-os: linux
               client-version: *bktest_version
+          - docker#v5.14.0:
+              image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
+              user: "0:0"
+              mount-buildkite-agent: true
+              expand-volume-vars: true
+              volumes:
+                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest"
+              propagate-environment: true
 
   # Gradle runs on the agent, so --no-daemon keeps it from leaving daemons behind.
   - group: ":kotlin: Kotlin / Java"
@@ -579,17 +566,16 @@ steps:
   - group: ":golang: Go"
     steps:
       - label: ":golang: Go test"
+        key: go-test
         parallelism: 2
         commands:
           - cd go
-          - go install gotest.tools/gotestsum@v1.13.0
           - bktest run
         plugins:
           - tests#v1.3.0:
               test-runner: gotest
               result-path: tmp/gotest-result.jsonl
-              suite-slug: *examples_suite
-              client-version: *bktest_version
+              client-version: "${BKTEST_VERSION:-3.7.0}"
               tags:
                 - "language.name=go"
                 - "test.framework.name=go-test"
@@ -623,6 +609,25 @@ steps:
                 - "test.framework.name=nextest"
           - mise#v1.1.6:
               dir: rust
+
+  # Exercise retries in release builds without putting a fail-once test in an example.
+  - label: ":rspec: bktest retry fixture"
+    key: bktest-retry-fixture
+    commands:
+      - cd .buildkite/fixtures/rspec
+      - bundle install
+      - export TMPDIR="$$(mktemp -d)"
+      - bktest run
+    plugins:
+      - tests#v1.3.0:
+          test-runner: rspec
+          test-file-pattern: forecast_spec.rb
+          result-path: tmp/rspec.json
+          suite-slug: *examples_suite
+          client-version: *bktest_version
+          retry-count: 2
+      - mise#v1.1.6:
+          dir: .buildkite/fixtures/rspec
 
   # Also waits for the workers uploaded by the pool planners.
   - wait

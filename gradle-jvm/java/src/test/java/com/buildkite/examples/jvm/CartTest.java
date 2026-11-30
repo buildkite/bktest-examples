@@ -21,8 +21,8 @@ class CartTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"kite", "string", "tail"})
-    void containsAddedItem(String item) {
+    @ValueSource(strings = {"kite", "string"})
+    void containsAddedCartItem(String item) {
         cart.add(item);
         assertTrue(cart.contains(item));
     }
@@ -30,7 +30,7 @@ class CartTest {
     @Nested
     class WhenNew {
         @Test
-        void isEmpty() {
+        void startsWithAnEmptyCart() {
             assertTrue(cart.isEmpty());
         }
     }

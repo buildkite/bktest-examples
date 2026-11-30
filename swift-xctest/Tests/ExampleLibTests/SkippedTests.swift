@@ -1,7 +1,7 @@
 import XCTest
 
 final class SkippedTests: XCTestCase {
-    func testSkipped() throws {
-        throw XCTSkip("Skipping this test to demonstrate skipped test functionality")
+    func testSkipsExampleLibraryMultiplication() throws {
+        throw XCTSkip("This example only implements addition and subtraction")
     }
 }

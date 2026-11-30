@@ -1,5 +1,5 @@
 const sum = require('./sum');
 
-test('adds 1 + 2 to equal 3', () => {
-  expect(sum(1, 2)).toBe(3);
+test('offsets a positive number with a negative one', () => {
+  expect(sum(7, -3)).toBe(4);
 });

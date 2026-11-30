@@ -1,13 +1,11 @@
 {
   "name": "bktest-examples-playwright",
-  "version": "1.0.0",
-  "description": "Playwright configuration example for Buildkite Test Engine Client",
-  "license": "MIT",
-  "devDependencies": {
-    "@playwright/test": "^1.48.2",
-    "buildkite-test-collector": "1.16.1"
-  },
+  "private": true,
   "scripts": {
     "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "buildkite-test-collector": "1.16.1"
   }
 }

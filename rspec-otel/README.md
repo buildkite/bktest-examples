@@ -1,6 +1,6 @@
 # RSpec OpenTelemetry
 
-Send RSpec results to Test Engine as OpenTelemetry spans, with HTTP, Active Record, and Redis child spans. The Ruby test collector configures the OpenTelemetry SDK.
+Send RSpec results to Test Engine as OpenTelemetry spans, with Active Record child spans from queries against SQLite. The Ruby test collector configures the OpenTelemetry SDK.
 
 ## Pipeline
 
@@ -8,24 +8,13 @@ Copy the `RSpec (OpenTelemetry)` step from [pipeline.yml](../.buildkite/pipeline
 
 ## Test collector
 
-Add the gems from [Gemfile](./Gemfile). In [spec/spec_helper.rb](./spec/spec_helper.rb), require each instrumentation, then configure the collector with `otel_enabled: true`. The collector configures the SDK and installs the instrumentation when the suite starts. See [Add instrumentation](https://buildkite.com/docs/pipelines/configure/tests/test-collection/ruby-collectors#collecting-rspec-tests-with-opentelemetry-add-instrumentation) and the collector's [OpenTelemetry guide](https://github.com/buildkite/bktest/blob/test-collector-ruby/v2.17.1/test-collector-ruby/docs/opentelemetry.md#choosing-instrumentation).
+Add the gems from [Gemfile](./Gemfile). In [spec/spec_helper.rb](./spec/spec_helper.rb), require the Active Record instrumentation, then configure the collector with `otel_enabled: true`. The collector configures the SDK and installs the instrumentation when the suite starts. See [Add instrumentation](https://buildkite.com/docs/pipelines/configure/tests/test-collection/ruby-collectors#collecting-rspec-tests-with-opentelemetry-add-instrumentation) and the collector's [OpenTelemetry guide](https://github.com/buildkite/bktest/blob/test-collector-ruby/v2.17.1/test-collector-ruby/docs/opentelemetry.md#choosing-instrumentation).
 
 OpenTelemetry collection is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so review what your instrumentation records.
 
 ## Expected traces
 
-```text
-test.execution "OpenTelemetry spans captures an HTTP request"
-└── test.body
-    ├── connect
-    └── GET
-
-test.execution "OpenTelemetry spans captures a Redis command"
-└── test.body
-    └── SET
-```
-
-The Active Record test has `create!`, `save!`, and query spans. Active Record spans don't include SQL.
+[The widget spec](./spec/widget_spec.rb) produces `create!`, `save!`, and query spans. Active Record spans don't include SQL.
 
 ## Run locally
 

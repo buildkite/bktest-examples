@@ -13,10 +13,7 @@ let package = Package(
         .package(url: "https://github.com/buildkite/test-collector-swift", exact: "0.6.0")
     ],
     targets: [
-        .target(
-            name: "ExampleLib",
-            dependencies: []
-        ),
+        .target(name: "ExampleLib"),
         .testTarget(
             name: "ExampleLibTests",
             dependencies: [

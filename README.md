@@ -8,14 +8,14 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 
 | Runner | Example | What it shows |
 | --- | --- | --- |
-| RSpec | [Test collector](./rspec/README.md) · [OpenTelemetry](./rspec-otel/README.md) | Parallel jobs and `pool run` with a persistent runner; collector-configured OpenTelemetry with HTTP, Active Record, and Redis spans |
+| RSpec | [Test collector](./rspec/README.md) · [OpenTelemetry](./rspec-otel/README.md) | Parallel jobs and `pool run` with a persistent runner; collector-configured OpenTelemetry with Active Record spans |
 | Minitest | [Test collector](./ruby-minitest/README.md) | Custom runner that splits test files |
 | Cucumber | [Test collector](./cucumber/README.md) | Parallel jobs |
-| Jest | [Test collector](./jest/README.md) · [OpenTelemetry](./jest-otel/README.md) | Parallel jobs, retries, and `pool run` with a fresh process per batch; manual, HTTP, and fetch spans |
+| Jest | [Test collector](./jest/README.md) · [OpenTelemetry](./jest-otel/README.md) | Parallel jobs, retries, and `pool run` with a fresh process per batch; fetch spans |
 | Playwright | [Test collector](./playwright/README.md) · [OpenTelemetry](./playwright-otel/README.md) | Parallel jobs and `pool run` with a fresh process per batch; step, action, and assertion spans |
-| Cypress | [Test collector](./cypress/README.md) | Parallel jobs and Linux browser setup |
+| Cypress | [Test collector](./cypress/README.md) | Parallel jobs in the Cypress Docker image |
 | Mocha | [Test collector](./mocha/README.md) | Custom runner that splits test files |
-| Vitest | [Test collector (5)](./vitest/README.md) · [Test collector (4)](./vitest-4/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; hook, manual, HTTP, and fetch spans |
+| Vitest | [Test collector (5)](./vitest/README.md) · [Test collector (4)](./vitest-4/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; fetch spans |
 | pytest | [Test collector](./pytest/README.md) · [OpenTelemetry](./pytest-otel/README.md) · [Tag filters](./pytest-tag-filters/README.md) | xdist, both `pool run` modes, and tag filters; collector-configured OpenTelemetry with SQLite spans |
 | XCTest / XCUITest | [SwiftPM test collector](./swift-xctest/README.md) · [Xcode OpenTelemetry](./swift-xcuitest/README.md) | SwiftPM on Linux without bktest; build once and split classes across Macs |
 | Android JVM / JUnit | [Test collector](./android/README.md) | Gradle class discovery and a custom runner |
