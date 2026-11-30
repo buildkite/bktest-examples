@@ -4,13 +4,15 @@
 
 Create a build in the [examples pipeline](https://buildkite.com/buildkite/bktest-examples) using the Buildkite API or UI. Set `BKTEST_VERSION` to the release version and `VERIFY_RESULTS=true`. The pool examples require version 3.7.0 or later.
 
+Also create a build in the [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) with the same `BKTEST_VERSION`; expect it to fail because Repairs still fails after both retries, while Forecast passes on retry and Test Engine records the attempts.
+
 ## Test a test collector release
 
 Update the collector version in the manifests and lockfiles for every example that uses it. Push the branch, then create an API or UI build for the changed commit with `VERIFY_RESULTS=true`.
 
 ## Bump the default client version
 
-Run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root to find version defaults. Run ``rg -nF 'set `client-version` to a plain version' --glob '*/README.md'`` to find the matching version in README prose. Update both, then verify without setting `BKTEST_VERSION`.
+Run `rg --hidden -nF '3.7.0'` from the repository root to find the defaults and the prose that names them. Update those references, but keep “3.7.0 or later” minimums as they are. Then verify without setting `BKTEST_VERSION`.
 
 ## Add an example
 
@@ -26,7 +28,9 @@ Open **Verify Test Engine results** and look for `PASS` with zero examples unver
 
 The step uses a [Buildkite workload identity](https://buildkite.com/docs/apis/workload-identity-federation/buildkite-agents) scoped to the examples pipeline and suite, with `read_builds`, `read_suites`, and `read_build_logs`.
 
-To check a finished build locally, use Python 3.9 or later and an API token with the same scopes. From the repository root, replace `1349` with the build number:
+The verifier requires every command job except **Verify Test Engine results** to have started and finished. It waits for the total number of recorded executions, then compares counts by result type.
+
+To check a build locally, use Python 3.9 or later and an API token with the same scopes. From the repository root, replace `1349` with the build number:
 
 ```sh
 export BUILDKITE_API_TOKEN=...
@@ -38,7 +42,9 @@ python3 .buildkite/verify-results.py 1349
 | `OK` | The recorded counts match for this example. |
 | `NOT RUN` | The expected step didn't run. |
 | `FALLBACK` | The Test Engine Client split tests locally instead of using a server plan. |
-| `MISSING` / `MISMATCH` | Results are absent or an expected count wasn't reached. |
+| `WAIT` | The verifier hasn't seen the expected total yet or couldn't read the results. |
+| `MISSING` | No executions were recorded for this example. |
+| `MISMATCH` | Some executions were recorded, but an expected result type is short. The total can still match, for example when a test is recorded as pending instead of skipped. |
 | `DUPLICATE` | All expected results are present, plus extras. |
 | `PASS` / `FAIL` | The verifier exits with 0 / 1. |
 | Other errors | The verifier couldn't complete and exits with 2. |
