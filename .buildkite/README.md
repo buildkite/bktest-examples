@@ -4,7 +4,7 @@
 
 Create a build in the [examples pipeline](https://buildkite.com/buildkite/bktest-examples) using the Buildkite API or UI. Set `BKTEST_VERSION` to the release version and `VERIFY_RESULTS=true`. The pool examples require version 3.7.0 or later.
 
-Also create a build in the [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) with the same `BKTEST_VERSION`; expect it to fail because Repairs still fails after both retries, while Forecast passes on retry and Test Engine records the attempts.
+Also create a build in the [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) with the same `BKTEST_VERSION`. Expect it to fail: Repairs fails on every attempt, Forecast passes on retry, and Flight test fails on odd build numbers.
 
 ## Test a test collector release
 
@@ -12,7 +12,7 @@ Update the collector version in the manifests and lockfiles for every example th
 
 ## Bump the default client version
 
-Run `rg --hidden -nF '3.7.0'` from the repository root to find the defaults and the prose that names them. Update those references, but keep “3.7.0 or later” minimums as they are. Then verify without setting `BKTEST_VERSION`.
+Run `rg --hidden -nF '3.7.0'` from the repository root. Update the version defaults and the “such as” examples, but keep “3.7.0 or later” minimums as they are. Recheck any description of 3.7.0 behavior against the new release before changing it. Then verify without setting `BKTEST_VERSION`.
 
 ## Add an example
 
