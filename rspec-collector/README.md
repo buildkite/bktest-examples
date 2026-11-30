@@ -9,7 +9,7 @@ This example:
 - Splits spec files across two jobs with `bktest run`.
 - Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and enable the RSpec hook in [spec_helper.rb](spec/spec_helper.rb).
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -62,6 +62,8 @@ For Test Scheduler, copy `Plan RSpec pool` and [pool-workers.yml](./pool-workers
 ### What to change
 
 - **Directory:** change `cd rspec-collector` and the mise plugin's `dir` to the directory with your `Gemfile`. Keep `--pipeline-upload` relative to that directory.
+- **Without mise:** remove the mise plugin and install Ruby on the agent.
+- **Pool worker template:** change the same directory and location prefix in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Results:** change `result-path` to write the RSpec JSON report to a different path.

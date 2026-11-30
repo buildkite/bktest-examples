@@ -1,10 +1,4 @@
-require "minitest"
+require "minitest/autorun"
 require "buildkite/test_collector"
 
-Buildkite::TestCollector.configure(
-  hook: :minitest,
-  tags: {
-    "test.framework.name" => "minitest",
-    "test.framework.version" => Minitest::VERSION,
-  },
-)
+Buildkite::TestCollector.configure(hook: :minitest)

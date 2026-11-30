@@ -11,7 +11,7 @@ class ParcelTrackingTest {
     }
 
     @Test
-    @Ignore("Example of a skipped test")
+    @Ignore("International parcel tracking is not implemented")
     fun extractsInternationalParcelPrefix() {
         assertEquals("INTL", "INTL-0042".substringBefore('-'))
     }

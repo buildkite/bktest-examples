@@ -9,7 +9,7 @@ This example:
 - Splits spec files across two jobs with `bktest run`.
 - Uploads results through the test collector. Keep both reporters in [playwright.config.js](playwright.config.js). The collector uploads results, and the JSON reporter writes the report that `bktest` reads.
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -29,6 +29,7 @@ Copy this step into your pipeline:
   plugins:
     - tests#v1.3.0:
         test-runner: playwright
+        test-file-pattern: "tests/**/*.spec.js"
         result-path: tmp/playwright-results.json
         upload-results: false
         client-version: "${BKTEST_VERSION:-3.7.0}"
@@ -60,6 +61,9 @@ For Test Scheduler, copy `Plan Playwright pool` and [pool-workers.yml](./pool-wo
 ### What to change
 
 - **Directory:** change `cd playwright-collector` and the mise plugin's `dir` to the directory with your `package.json`. Keep `--pipeline-upload` relative to that directory.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Playwright specs.
+- **Pool worker template:** change the same directory, test file pattern, and location prefix in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** match `result-path` to the JSON reporter's output file.
 - **Browser dependencies:** `--with-deps` installs OS packages and requires root. Omit it on agents that already have those packages.

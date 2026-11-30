@@ -4,10 +4,12 @@ Send pytest results and SQLite spans to Test Engine with the Python test collect
 
 ## How it works
 
-- `bktest run` starts pytest in one job with three workers to show OpenTelemetry collection under xdist.
-- Install the packages in [requirements.txt](requirements.txt) and instrument SQLite in [conftest.py](conftest.py). The collector creates the OpenTelemetry provider and sends spans through the relay.
+This example:
 
-See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
+- Runs pytest in one job with three xdist workers.
+- Sends SQLite spans through the relay with the Python test collector. Install the packages in [requirements.txt](requirements.txt) and instrument SQLite in [conftest.py](conftest.py).
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -36,7 +38,10 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd pytest-otel` and the mise plugin's `dir` to your pytest project directory. Set `test-file-pattern` to match your tests.
+- **Directory:** change `cd pytest-otel` and the mise plugin's `dir` to your pytest project directory.
+- **Without mise:** remove the mise plugin and install Python on the agent.
+- **Test files:** set `test-file-pattern` to match your tests.
+- **Workers:** install `pytest-xdist` to use `-n 3`, or remove the flag.
 - **Location prefix:** don't set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` for pytest. The Python test collector ignores it, so selectors won't match.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

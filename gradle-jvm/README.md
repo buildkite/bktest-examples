@@ -1,13 +1,15 @@
 # Kotlin and Java with Gradle
 
-Discover Kotlin and Java test classes once, then split them across parallel jobs.
+Discover Kotlin and Java test classes once, then split them across parallel jobs. For Android projects, see the [Android JVM example](../android/README.md).
 
 ## How it works
 
-- [test-splitting.gradle.kts](test-splitting.gradle.kts) discovers classes for Gradle's `test` task, as set in [gradle.properties](gradle.properties). The bktest custom runner splits the classes across two jobs.
-- The Android test collector's Gradle plugin uploads results from the JUnit Platform. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in the [Kotlin](kotlin/build.gradle.kts) and [Java](java/build.gradle) modules.
+This example:
 
-See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
+- Discovers classes for Gradle's `test` task with [test-splitting.gradle.kts](test-splitting.gradle.kts). The `bktest` custom runner splits them across two jobs.
+- Uploads JUnit Platform results with the Android test collector's Gradle plugin. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in the [Kotlin](kotlin/build.gradle.kts) and [Java](java/build.gradle) modules.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline steps
 
@@ -54,6 +56,8 @@ The shard jobs run after discovery. Each downloads the selectors and runs its as
 ### What to change
 
 - **Directory:** change `cd gradle-jvm` and the mise plugin's `dir` in both steps. Copy the splitting script into your Gradle root and apply it from the root build file.
+- **Without mise:** remove the mise plugin and install JDK 17 on the agent.
+- **Test task:** set `splitTestTask` in [gradle.properties](gradle.properties) if your modules use a task other than `test`.
 - **Selector paths:** update the project prefix in `artifact_paths` and `artifact download`. Keep `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` pointed at the downloaded `all.txt`, relative to the Gradle root.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
@@ -68,4 +72,4 @@ Use JDK 17 from [mise.toml](mise.toml) and run these commands in this directory.
 
 ## Limits
 
-This example splits Gradle `Test` tasks by class. Class names must be unique across modules. bktest can't retry or mute tests because it doesn't read the results.
+This example splits Gradle `Test` tasks by class. Class names must be unique across modules. `bktest` can't retry or mute tests because it doesn't read the results.

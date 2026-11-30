@@ -1,6 +1,6 @@
 require_relative "../../lending"
 
-Given("museum pass lending is disabled until partner sign-off") do
+Given("museum pass lending is pending partner sign-off") do
   skip_this_scenario("Museum pass lending is waiting for partner sign-off")
 end
 

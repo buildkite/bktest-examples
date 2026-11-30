@@ -4,10 +4,12 @@ Send Vitest results to Test Engine as OpenTelemetry spans, including a child spa
 
 ## How it works
 
-- `bktest run` runs Vitest in one job and reads the JSON results for muting. This step doesn't retry failed tests.
-- The JavaScript test collector sends spans through the relay. Use Node.js 22.15 or later and keep the OpenTelemetry setup and both the collector and JSON reporters in [vitest.config.js](vitest.config.js).
+This example:
 
-See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
+- Runs Vitest in one job with `bktest run` and reads the JSON results for muting. This step doesn't retry failed tests.
+- Sends spans through the relay with the JavaScript test collector. Use Node.js 22.15 or later and keep the OpenTelemetry setup and both the collector and JSON reporters in [vitest.config.js](vitest.config.js).
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -40,8 +42,10 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd vitest-otel` and the mise plugin's `dir` to the directory with your `package.json`.
-- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Vitest from, relative to the repository root, or remove it if you run from the root.
-- **Results:** if you move the JSON report, update `result-path` and `outputFile` in [vitest.config.js](vitest.config.js).
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Vitest tests.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Results:** to move the JSON report, change `result-path` in the step and `outputFile` in [vitest.config.js](vitest.config.js) for local runs.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

@@ -9,7 +9,7 @@ This example:
 - Runs Vitest with `bktest run` in one job. Add `parallelism` to split tests across jobs.
 - Uploads results through the test collector. Keep both the collector and JSON reporters and `includeTaskLocation` in [vitest.config.js](vitest.config.js).
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -40,8 +40,11 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd vitest-collector` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Vitest tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
-- **Reporters:** keep `test-cmd` and `retry-cmd`. The default commands pass `--reporter` flags, which replace the collector reporter. Match `result-path` to the JSON output.
+- **Reporters:** keep `test-cmd` and `retry-cmd`. The default commands pass `--reporter` flags, which replace the collector reporter.
+- **Results:** to move the JSON report, change `result-path` in the step and `outputFile` in [vitest.config.js](vitest.config.js) for local runs.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

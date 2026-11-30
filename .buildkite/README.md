@@ -10,7 +10,7 @@ Update the collector version in the manifests and lockfiles for every example th
 
 ## Bump the default client version
 
-Run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root. Update every version default it finds, including the pipeline, README steps, pool worker templates, and [failure demo](failures.yml). Verify the change without setting `BKTEST_VERSION` so the build uses the new default.
+Run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root to find version defaults. Run `rg -n 'such as `"3\.7\.0"`' --glob '*.md'` to find the matching version in prose. Update both, then verify without setting `BKTEST_VERSION`.
 
 ## Add an example
 
@@ -37,7 +37,7 @@ python3 .buildkite/verify-results.py 1349
 | --- | --- |
 | `OK` | The recorded counts match for this example. |
 | `NOT RUN` | The expected step didn't run. |
-| `FALLBACK` | A pool worker split tests locally instead of using Test Scheduler. |
+| `FALLBACK` | The Test Engine Client split tests locally instead of using a server plan. |
 | `MISSING` / `MISMATCH` | Results are absent or an expected count wasn't reached. |
 | `DUPLICATE` | All expected results are present, plus extras. |
 | `PASS` / `FAIL` | The verifier exits with 0 / 1. |

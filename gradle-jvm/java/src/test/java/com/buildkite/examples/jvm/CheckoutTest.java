@@ -13,7 +13,7 @@ class CheckoutTest {
     }
 
     @Test
-    @Disabled("Example of a skipped test")
+    @Disabled("Checkout discounts are not implemented")
     void appliesCheckoutDiscount() {
         assertEquals(37, IntStream.of(30, 12, -5).sum());
     }

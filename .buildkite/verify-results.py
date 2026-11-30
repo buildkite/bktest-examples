@@ -106,11 +106,9 @@ def job_ids(build_number, verifier_job_id):
     return jobs
 
 
-def pool_fallbacks(build_number, jobs):
+def local_fallbacks(build_number, jobs):
     fallbacks = set()
     for key, ids in jobs.items():
-        if not key.endswith("-pool-workers"):
-            continue
         for job_id in ids:
             log, _ = get(f"{PIPELINE}/builds/{build_number}/jobs/{job_id}/log")
             content = log["content"]
@@ -178,9 +176,9 @@ def main(argv=None):
     if not jobs:
         die("BUILD INCOMPLETE: no examples to check")
     try:
-        fallbacks = pool_fallbacks(args.build, jobs)
+        fallbacks = local_fallbacks(args.build, jobs)
     except API_ERRORS as error:
-        die(f"API ERROR: cannot read pool worker logs: {error}")
+        die(f"API ERROR: cannot read example job logs: {error}")
     expected = {key: expected[key] for key in jobs}
     wanted_total = sum(expected.values(), Counter())
 

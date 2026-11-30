@@ -2,6 +2,10 @@
 
 These notes apply to several examples.
 
+## mise
+
+If your step uses the mise plugin, put a `mise.toml` in the directory set by `dir`. Use the example's `mise.toml` as a starting point.
+
 ## Test suite
 
 Results go to a suite named after your pipeline, which the plugin creates if it doesn't exist. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
@@ -14,16 +18,11 @@ Set `BUILDKITE_TESTS_OTLP_RELAY: "true"` to send spans through the Test Engine C
 
 ## One upload method
 
-Upload each test run once. When a test collector uploads the results, set `upload-results: false` on the Tests Buildkite plugin. The client still reads the results to retry failed tests.
+Upload each test run once. When a test collector uploads the results, set `upload-results: false` on the Tests Buildkite plugin. With `retry-count`, the client also reads the results to retry failed tests.
 
 ## Test Scheduler pools
 
-A planner step discovers tests and uploads workers from a template. Each worker takes batches from the pool until none are left.
-
-- Use Test Engine Client 3.7.0 or later, with the same version and discovery settings in the planner and workers.
-- Keep the template path relative to the planner's working directory.
-- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG`, the pool ID, and the fallback flag in the template.
-- Keep the `unset` commands. Test Scheduler needs a token with job claims, which the client requests when the plugin's token is unset.
+See [Adapt a Test Scheduler pool](test-scheduler-pools.md).
 
 ## OIDC token lifetime
 

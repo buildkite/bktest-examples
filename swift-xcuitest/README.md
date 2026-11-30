@@ -1,13 +1,15 @@
 # XCUITest on macOS
 
-Build an Xcode project once, then split its UI test classes across Macs.
+Build an Xcode project once, then split its UI test classes across Macs. For Swift package tests, see the [SwiftPM XCTest example](../swift-xctest/README.md).
 
 ## How it works
 
-- [bin/build](bin/build) builds for testing and saves the test products and class list. `bktest run` assigns classes to two jobs, and [bin/test](bin/test) runs them without rebuilding.
-- The Swift test collector 2.0.0-beta.5 sends results through the relay. Link it into your UI test target and keep the `TEST_RUNNER_` forwarding in `bin/test`. Your Buildkite organization must have OTLP ingestion enabled.
+This example:
 
-See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
+- Runs [bin/build](bin/build) to save the test products and class list. `bktest run` assigns classes to two jobs, and [bin/test](bin/test) runs them without rebuilding.
+- Sends results through the relay with Swift test collector 2.0.0-beta.5. Link it into your UI test target and keep the `TEST_RUNNER_` forwarding in `bin/test`. Your Buildkite organization must have OTLP ingestion enabled.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline steps
 
@@ -68,4 +70,4 @@ bin/test ExampleAppUITests/LaunchTests ExampleAppUITests/StatusTests
 
 ## Limits
 
-Use a test plan with exactly one configuration, and enable it. Keep `PRODUCT_NAME` equal to the test target name so timing selectors match `Target/Class`. bktest can't retry or mute tests because it doesn't read the results.
+Use a test plan with exactly one configuration, and enable it. Keep `PRODUCT_NAME` equal to the test target name so timing selectors match `Target/Class`. `bktest` can't retry or mute tests because it doesn't read the results.

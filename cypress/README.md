@@ -4,10 +4,12 @@ Split Cypress specs across parallel jobs and send results to Test Engine with th
 
 ## How it works
 
-- `bktest run` splits specs across two jobs. The Docker plugin mounts the agent's `bktest` binary into the Linux container, so use Linux agents.
-- The reporter in [cypress.config.js](cypress.config.js) uploads results. bktest doesn't read them, so it can't retry or mute tests.
+This example:
 
-See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
+- Splits specs across two jobs with `bktest run`. The Docker plugin mounts the agent's `bktest` binary into the Linux container, so use Linux agents.
+- Uploads results with the reporter in [cypress.config.js](cypress.config.js). `bktest` doesn't read them, so it can't retry or mute tests.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -41,7 +43,8 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd cypress` to the directory with your `package.json`.
-- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Cypress from, relative to the repository root, or remove it if you run from the root.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Test files:** set `test-file-pattern` to match only your Cypress specs.
 - **Docker image:** match the image tag to the Cypress version in [package.json](package.json). `CYPRESS_INSTALL_BINARY=0` skips downloading the binary because the image supplies it.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

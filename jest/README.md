@@ -9,7 +9,7 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Reads the JSON report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -35,6 +35,8 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Jest tests.
 - **Results:** change `result-path` to write the Jest report to a different path.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

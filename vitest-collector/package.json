@@ -1,5 +1,5 @@
 {
-  "name": "bktest-examples-vitest",
+  "name": "bktest-examples-vitest-collector",
   "private": true,
   "type": "module",
   "scripts": {
