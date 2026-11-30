@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Customers copy these examples, and the Buildkite docs link to them. The team also tests bktest and test collector releases with this pipeline.
+Customers copy these examples, and the bktest and test collector READMEs link to them. The team also tests bktest and test collector releases with this pipeline.
 
 Customers copy config, not tests. Keep steps, collector config, and manifests minimal and idiomatic, and keep tests small and plain.
 
-- Every step in `.buildkite/pipeline.yml` must work when pasted. Show it exactly in its example's README, and change both together. Only the `cd` is specific to this repo.
+- Every step in `.buildkite/pipeline.yml` must work when pasted. Show it exactly in its example's README, and change both together. List repository-specific directories, paths, location prefixes, and the `BKTEST_VERSION` default in the README's "What to change" section.
 - Start from the closest example and follow the [README template](docs/example-readme-template.md). Use `requirements.txt` for Python and `"private": true` in `package.json`.
 - Name the simplest setup `<runner>/`: the Tests Buildkite plugin's built-in upload when bktest reads the runner's results, otherwise a test collector. Name variants `-collector`, `-otel`, or `-<feature>`, and keep OpenTelemetry in `-otel` examples.
 - Run test steps through the pinned Tests plugin, with `client-version: "${BKTEST_VERSION:-3.7.0}"` so release builds can override the client.

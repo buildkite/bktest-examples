@@ -4,9 +4,6 @@ module.exports = defineConfig({
   e2e: {
     supportFile: false,
   },
-  screenshotOnRunFailure: false,
-  video: false,
-  allowCypressEnv: false,
   // Send results to Test Engine
   reporter: require.resolve("buildkite-test-collector/cypress/reporter"),
   reporterOptions: {

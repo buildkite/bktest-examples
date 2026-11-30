@@ -6,6 +6,6 @@
   },
   "devDependencies": {
     "buildkite-test-collector": "1.16.1",
-    "cypress": "15.18.1"
+    "cypress": "16.4.0"
   }
 }

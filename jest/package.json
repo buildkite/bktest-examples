@@ -6,6 +6,6 @@
   },
   "devDependencies": {
     "buildkite-test-collector": "1.16.1",
-    "jest": "29.7.0"
+    "jest": "30.5.2"
   }
 }

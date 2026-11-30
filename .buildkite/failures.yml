@@ -6,7 +6,7 @@ steps:
       'This build is red on purpose. Repairs always fails. Forecast fails on its first attempt,
       then passes when bktest retries it. Flight test fails on odd build numbers and passes on even ones.
       bktest retries failures twice; no tests are quarantined yet.
-      Setup, authentication and upload errors are not intended failures.
+      Setup, authentication, and upload errors are not intended failures.
       See the bktest-examples-failures suite in Test Engine for the results and retry attempts.'
 
   - wait

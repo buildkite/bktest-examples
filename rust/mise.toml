@@ -1,3 +1,5 @@
 [tools]
-rust = "1.91.1"
 "github:nextest-rs/nextest" = { version = "0.9.152", version_prefix = "cargo-nextest-" }
+
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]

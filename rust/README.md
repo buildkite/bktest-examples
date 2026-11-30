@@ -19,7 +19,7 @@ Copy [bin/discover](./bin/discover), [bin/test](./bin/test), and [.config/nextes
 
 ## Run locally
 
-Use Python 3.8 or later, and Rust and nextest from `mise.toml`, in this directory. These selectors belong to the example; run `bin/discover` to find yours:
+Use Python 3.8 or later, Rust from `rust-toolchain.toml`, and nextest from `mise.toml` in this directory. These selectors belong to the example; run `bin/discover` to find yours:
 
 ```bash
 bin/discover

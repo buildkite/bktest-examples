@@ -56,7 +56,7 @@ def get(url):
         except HTTPError as error:
             if error.code in (401, 403):
                 die(f"AUTH ERROR: HTTP {error.code}; check the token's scopes and access")
-            if error.code != 429:
+            if error.code != 429 and not 500 <= error.code < 600:
                 raise
             delay = error.headers.get("Retry-After")
             if delay is not None:
@@ -74,8 +74,8 @@ def get(url):
                     float(error.headers.get("RateLimit-User-Reset", 0)),
                     float(error.headers.get("RateLimit-Reset", 0))) or 60
             if time.monotonic() + max(1.3, delay) > retry_deadline:
-                die("API ERROR: rate-limit retry would exceed --timeout")
-            print(f"RATE LIMITED: retrying in {max(1.3, delay):.1f}s", flush=True)
+                die(f"API ERROR: HTTP {error.code} retry would exceed --timeout")
+            print(f"HTTP {error.code}: retrying in {max(1.3, delay):.1f}s", flush=True)
             next_request = time.monotonic() + max(1.3, delay)
 
 
