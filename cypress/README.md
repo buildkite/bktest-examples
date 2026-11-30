@@ -7,7 +7,7 @@ Split Cypress specs across parallel jobs and send results to Test Engine with th
 This example:
 
 - Splits specs across two jobs with `bktest run`. The Docker plugin mounts the agent's `bktest` binary into the Linux container, so use Linux agents.
-- Uploads results with the reporter in [cypress.config.js](cypress.config.js). `bktest` doesn't read them, so it can't retry or mute tests.
+- Uploads results with the reporter in [cypress.config.js](cypress.config.js). Install the packages in [package.json](package.json). `bktest` doesn't read the results, so it can't retry or mute tests.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -42,7 +42,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd cypress` to the directory with your `package.json`.
+- **Directory:** change `cd cypress` to the directory with your `package.json`, or remove it at the repository root.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Test files:** set `test-file-pattern` to match only your Cypress tests.
 - **Docker image:** match the image tag to the Cypress version in [package.json](package.json). `CYPRESS_INSTALL_BINARY=0` skips downloading the binary because the image supplies it.

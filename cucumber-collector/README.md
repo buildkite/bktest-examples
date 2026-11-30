@@ -1,13 +1,13 @@
 # Cucumber test collector
 
-Run Cucumber and send results to Test Engine, with a test collector. See also the [quick start](../cucumber/) setup.
+Split Cucumber features across parallel jobs and send results to Test Engine with the Ruby test collector. See also the [quick start](../cucumber/) setup.
 
 ## How it works
 
 This example:
 
 - Splits features across two jobs with `bktest run`.
-- Uploads results through the test collector. Add the gem from [Gemfile](Gemfile) and enable the Cucumber hook in [env.rb](features/support/env.rb).
+- Uploads results through the test collector. Add [`buildkite-test_collector`](Gemfile) and enable the Cucumber hook in [env.rb](features/support/env.rb).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -29,6 +29,7 @@ Copy this step into your pipeline:
   plugins:
     - tests#v1.3.0:
         test-runner: cucumber
+        test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
         result-path: tmp/cucumber.json
         upload-results: false
         client-version: "${BKTEST_VERSION:-3.7.0}"
@@ -38,11 +39,10 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd cucumber-collector` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Directory:** change `cd cucumber-collector` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** keep `mkdir -p tmp` aligned with `result-path`. The JSON formatter doesn't create the directory.
-- **Command:** if your gems aren't on `PATH`, set `test-cmd` to `bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}`.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

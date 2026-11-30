@@ -55,7 +55,7 @@ The shard jobs run after discovery. Each downloads the selectors and runs its as
 
 ### What to change
 
-- **Directory:** change `cd gradle-jvm` and the mise plugin's `dir` in both steps. Copy the splitting script into your Gradle root and apply it from the root build file.
+- **Directory:** change `cd gradle-jvm` and the mise plugin's `dir` in both steps, or remove them at the repository root. Copy the splitting script into your Gradle root and apply it from the root build file.
 - **Without mise:** remove the mise plugin and install JDK 17 on the agent.
 - **Test task:** copy `splitTestTask=test` from [gradle.properties](gradle.properties), or set it to your modules' test task. The script defaults to Android's `testDebugUnitTest`.
 - **Selector paths:** update the project prefix in `artifact_paths` and `artifact download`. Keep `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` pointed at the downloaded `all.txt`, relative to the Gradle root.

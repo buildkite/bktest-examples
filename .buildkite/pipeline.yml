@@ -121,6 +121,7 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: cucumber
+              test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
               result-path: tmp/cucumber.json
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
@@ -496,11 +497,10 @@ steps:
           - cd swift-xctest
           - swift test --disable-swift-testing
         env:
-          BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest","language.name":"swift"}'
+          BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest"}'
         plugins:
           - tests#v1.3.0:
               test-runner: custom
-              upload-results: false
               install-client: false
           - docker#v5.14.0:
               image: "swift:6.4.3-noble"

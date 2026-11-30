@@ -7,7 +7,7 @@ Send Vitest results to Test Engine as OpenTelemetry spans, including a child spa
 This example:
 
 - Runs Vitest in one job with `bktest run` and reads the JSON results for muting. This step doesn't retry failed tests.
-- Sends spans through the relay with the JavaScript test collector. Use Node.js 22.15 or later and keep the OpenTelemetry setup and both the collector and JSON reporters in [vitest.config.js](vitest.config.js).
+- Sends spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry) with the JavaScript test collector. Use Node.js 22.15 or later and install the packages in [package.json](package.json). Keep the OpenTelemetry setup, the collector reporter, and the JSON reporter in [vitest.config.js](vitest.config.js).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -41,10 +41,11 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd vitest-otel` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd vitest-otel` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Vitest tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Reporters:** keep `test-cmd` and `retry-cmd`. The default commands pass `--reporter` flags, which replace the collector reporter.
 - **Results:** to move the JSON report, change `result-path` in the step and `outputFile` in [vitest.config.js](vitest.config.js) for local runs.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

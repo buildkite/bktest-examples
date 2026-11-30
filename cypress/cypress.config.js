@@ -4,12 +4,7 @@ module.exports = defineConfig({
   e2e: {
     supportFile: false,
   },
-  // Send results to Test Engine
-  reporter: require.resolve("buildkite-test-collector/cypress/reporter"),
-  reporterOptions: {
-    tags: {
-      "test.framework.name": "cypress",
-      "test.framework.version": require('cypress/package.json').version,
-    },
-  },
+  reporter: 'buildkite-test-collector/cypress/reporter',
+  // The collector expects an object, but Cypress defaults to null.
+  reporterOptions: {},
 })

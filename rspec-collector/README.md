@@ -7,7 +7,7 @@ Split RSpec specs across parallel jobs and send JSON results to Test Engine with
 This example:
 
 - Splits spec files across two jobs with `bktest run`.
-- Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and enable the RSpec hook in [spec_helper.rb](spec/spec_helper.rb).
+- Uploads results through the Ruby test collector. Add [`buildkite-test_collector`](Gemfile) and enable the RSpec hook in [spec_helper.rb](spec/spec_helper.rb).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -61,7 +61,7 @@ For Test Scheduler, copy `Plan RSpec pool` and [pool-workers.yml](./pool-workers
 
 ### What to change
 
-- **Directory:** change `cd rspec-collector` and the mise plugin's `dir` to the directory with your `Gemfile`. Keep `--pipeline-upload` relative to that directory.
+- **Directory:** change `cd rspec-collector` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Pool worker template:** change the same directory in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.

@@ -59,7 +59,7 @@ The shard jobs run after discovery. Each downloads the selectors and runs its as
 
 ### What to change
 
-- **Directory:** change `cd android` in both steps. Copy the splitting script into your Gradle root and apply it from the root build file.
+- **Directory:** change `cd android` in both steps, or remove it at the repository root. Copy the splitting script into your Gradle root and apply it from the root build file.
 - **Selector paths:** update the project prefix in `artifact_paths` and `artifact download`. Keep `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` pointed at the downloaded `all.txt`, relative to the Gradle root.
 - **SDK and variant:** use the same SDK image in both steps. For another variant, pass the same `-PsplitTestTask` to both Gradle commands. Keep `client-os: linux` for the container.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

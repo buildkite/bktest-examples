@@ -7,7 +7,7 @@ Send pytest results and SQLite spans to Test Engine with the Python test collect
 This example:
 
 - Runs pytest in one job with three xdist workers.
-- Sends SQLite spans through the relay with the Python test collector. Install the packages in [requirements.txt](requirements.txt) and instrument SQLite in [conftest.py](conftest.py).
+- Sends SQLite spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry) with the Python test collector. Install the packages in [requirements.txt](requirements.txt) and instrument SQLite in [conftest.py](conftest.py).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -38,7 +38,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd pytest-otel` and the mise plugin's `dir` to your pytest project directory.
+- **Directory:** change `cd pytest-otel` and the mise plugin's `dir` to the directory with your `requirements.txt`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Python on the agent.
 - **Test files:** set `test-file-pattern` to match only your pytest tests.
 - **Workers:** install `pytest-xdist` to use `-n 3`, or remove the flag.

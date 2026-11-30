@@ -12,7 +12,7 @@ Results go to a suite named after your pipeline, which the plugin creates if it 
 
 ## OpenTelemetry
 
-OpenTelemetry support is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so check what your instrumentation records.
+OpenTelemetry support is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison). They can include URLs and database statements, so check what your instrumentation records.
 
 Set `BUILDKITE_TESTS_OTLP_RELAY: "true"` to send spans through the Test Engine Client, which forwards them to Test Engine and refreshes the upload token. `BUILDKITE_TESTS_OTLP_RELAY_BATCHING: "true"` sends fewer, larger requests. See [Relay OpenTelemetry traces](https://github.com/buildkite/bktest/tree/v3.7.0#relay-opentelemetry-traces).
 

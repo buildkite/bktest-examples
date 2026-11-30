@@ -1,6 +1,6 @@
 # pytest
 
-Run pytest and send results to Test Engine, without a test collector. See also the [test collector](../pytest-collector/) and [OpenTelemetry](../pytest-otel/) setups.
+Split pytest test files across parallel jobs and send results to Test Engine without a test collector. See also the [test collector](../pytest-collector/) and [OpenTelemetry](../pytest-otel/) setups.
 
 ## How it works
 
@@ -34,7 +34,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`.
+- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Python on the agent.
 - **Test files:** set `test-file-pattern` to match only your pytest tests. This keeps `bktest` from collecting tests in virtual environments.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
@@ -50,6 +50,6 @@ pytest
 
 ## Limits
 
-Don't install `buildkite-test-collector` with this setup. When `bktest` can import it, the client switches to JSON results, and the collector can upload the same results again. For collector uploads, use the [pytest test collector example](../pytest-collector/) instead.
+Don't install `buildkite-test-collector` with this setup. If `bktest` can import it, `bktest` reads the collector's JSON results. Both can then upload the same results. For collector uploads, use the [pytest test collector example](../pytest-collector/) instead.
 
 Tag filters require the Python test collector.

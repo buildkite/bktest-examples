@@ -1,13 +1,13 @@
 # pytest test collector
 
-Run pytest and send results to Test Engine, with a test collector. See also the [quick start](../pytest/), [OpenTelemetry](../pytest-otel/), and [tag filters](../pytest-tag-filters/) setups.
+Split pytest test files across parallel jobs and send results to Test Engine with the Python test collector. See also the [quick start](../pytest/), [OpenTelemetry](../pytest-otel/), and [tag filters](../pytest-tag-filters/) setups.
 
 ## How it works
 
 This example:
 
 - Splits test files across two jobs with `bktest run`.
-- Uploads results through the test collector. Add the collector to [requirements.txt](requirements.txt). pytest loads it automatically. In [pytest.ini](pytest.ini), `pythonpath = .` lets pytest import `invoice.py` from this directory.
+- Uploads results through the test collector. Add [`buildkite-test-collector`](requirements.txt). pytest loads it automatically. In [pytest.ini](pytest.ini), `pythonpath = .` lets pytest import `invoice.py` from this directory.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -103,7 +103,7 @@ For either pool example, copy the planner and its template, then [adapt the pair
 
 ### What to change
 
-- **Directory:** change `cd pytest-collector` and the mise plugin's `dir` to the directory with your `requirements.txt`. Keep `--pipeline-upload` relative to that directory.
+- **Directory:** change `cd pytest-collector` and the mise plugin's `dir` to the directory with your `requirements.txt`, or remove both at the repository root. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Python on the agent.
 - **Test files:** set `test-file-pattern` to match only your pytest tests.
 - **Pool worker templates:** change the same directory and test file pattern in [pool-workers.yml](pool-workers.yml) and [pool-workers-persistent.yml](pool-workers-persistent.yml).

@@ -1,6 +1,6 @@
 # Vitest
 
-Run Vitest and send results to Test Engine, without a test collector. See also the [test collector](../vitest-collector/) and [OpenTelemetry](../vitest-otel/) setups.
+Split Vitest tests across parallel jobs and send results to Test Engine without a test collector. See also the [test collector](../vitest-collector/) and [OpenTelemetry](../vitest-otel/) setups.
 
 ## How it works
 
@@ -34,7 +34,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd vitest` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd vitest` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Vitest tests.
 - **Results:** change `result-path` to write the Vitest JSON report to a different path. `bktest` passes it to Vitest as `--outputFile`.

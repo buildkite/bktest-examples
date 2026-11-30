@@ -7,7 +7,7 @@ Send RSpec results and Active Record spans to Test Engine with the Ruby test col
 This example:
 
 - Runs RSpec in one job with `bktest run`.
-- Sends results and spans through the relay. On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb). See the [widget spec](spec/widget_spec.rb) for sample spans.
+- Sends results and spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry). On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb). See the [widget spec](spec/widget_spec.rb) for sample spans.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -37,7 +37,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd rspec-otel` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Directory:** change `cd rspec-otel` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** change `result-path` to write the RSpec JSON report to a different path.

@@ -23,11 +23,10 @@ Copy this step into your pipeline:
     - cd swift-xctest
     - swift test --disable-swift-testing
   env:
-    BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest","language.name":"swift"}'
+    BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest"}'
   plugins:
     - tests#v1.3.0:
         test-runner: custom
-        upload-results: false
         install-client: false
     - docker#v5.14.0:
         image: "swift:6.4.3-noble"
@@ -36,7 +35,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd swift-xctest` to the directory with your `Package.swift`.
+- **Directory:** change `cd swift-xctest` to the directory with your `Package.swift`, or remove it at the repository root.
 - **Docker image:** use an image with the Swift version your package needs.
 
 ## Run locally
