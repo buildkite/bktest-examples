@@ -1,20 +1,53 @@
 # Cypress
 
-Split Cypress specs across parallel jobs with bktest. The JavaScript test collector sends results to Test Engine.
+Split Cypress specs across parallel jobs and send results to Test Engine with the JavaScript test collector.
 
-## Pipeline
+## How it works
 
-Copy the `Cypress` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). bktest doesn't read Cypress results, so the collector is the only way to upload them, and bktest can't retry or mute tests.
+- `bktest run` splits specs across two jobs. The Docker plugin mounts the agent's `bktest` binary into the Linux container, so use Linux agents.
+- The reporter in [cypress.config.js](cypress.config.js) uploads results. bktest doesn't read them, so it can't retry or mute tests.
 
-The step runs in the `cypress/included` Docker image, which supplies Cypress and its Linux dependencies. Match the image tag to the Cypress version in [package.json](./package.json) because `CYPRESS_INSTALL_BINARY=0` makes Cypress use the binary from the image.
+See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
 
-## Test collector
+## Pipeline step
 
-Add `buildkite-test-collector` and keep the reporter from [cypress.config.js](./cypress.config.js). See [Cypress](https://buildkite.com/docs/pipelines/configure/tests/test-collection/javascript-collectors#configure-the-test-framework-cypress).
+Copy this step into your pipeline:
+
+```yaml
+- label: ":cypress: Cypress"
+  key: cypress
+  parallelism: 2
+  commands:
+    - cd cypress
+    - CYPRESS_INSTALL_BINARY=0 npm ci
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_LOCATION_PREFIX: cypress
+  plugins:
+    - tests#v1.3.0:
+        test-runner: cypress
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - docker#v5.14.0:
+        image: cypress/included:16.4.0
+        entrypoint: ""
+        shell: ["/bin/bash", "-e", "-c"]
+        expand-volume-vars: true
+        volumes:
+          - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest:ro"
+        propagate-environment: true
+```
+
+### What to change
+
+- **Directory:** change `cd cypress` to the directory with your `package.json`.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Cypress from, relative to the repository root, or remove it if you run from the root.
+- **Docker image:** match the image tag to the Cypress version in [package.json](package.json). `CYPRESS_INSTALL_BINARY=0` skips downloading the binary because the image supplies it.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Install [Cypress's system dependencies](https://docs.cypress.io/app/get-started/install-cypress#Linux-Prerequisites), then use Node from `mise.toml` in this directory:
+Install [Cypress's system dependencies](https://docs.cypress.io/app/get-started/install-cypress#Linux-Prerequisites), then use Node.js from [mise.toml](mise.toml) in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 npm ci

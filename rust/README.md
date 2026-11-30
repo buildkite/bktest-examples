@@ -1,30 +1,60 @@
-# Split Rust tests by nextest binary
+# Rust with nextest
 
-Split nextest test binaries across parallel jobs with bktest's custom runner, which uploads tagged JUnit results to Test Engine. You don't need a test collector.
+Split nextest test binaries across parallel jobs and send JUnit results to Test Engine without a test collector.
 
-## Pipeline
+## How it works
 
-Copy the `Rust / nextest` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). Each job lists binaries with `bin/discover`, and bktest passes the job's binaries to `bin/test`.
+- In each job, [bin/discover](bin/discover) lists test binaries. `bktest run` splits the binaries across two jobs and passes each job's assignments to [bin/test](bin/test).
+- [The nextest config](.config/nextest.toml) enables JUnit output. `bin/test` tags each result with its binary ID for timing-based splits, and bktest uploads the results.
 
-## Configure your workspace
+See the [example notes](../docs/example-notes.md#oidc-token-lifetime) for OIDC token lifetime.
 
-Copy [bin/discover](./bin/discover), [bin/test](./bin/test), and [.config/nextest.toml](./.config/nextest.toml) into your Cargo workspace, merging the config if you have one. `bin/test` tags each JUnit test case with its binary ID, which Test Engine uses for timings; keep those tags. Agents need Python 3.8 or later, Rust, and cargo-nextest.
+## Pipeline step
 
-## Limits
+Copy this step into your pipeline:
 
-- Splits by binary, not by test, so a large binary stays on one job. Don't add nextest's `--partition`.
-- Every job discovers and compiles. Run doctests separately.
-- bktest can't retry tests. Muting has no effect: `bin/test` keeps nextest's failure exit code, `100`, and bktest only treats exit code `1` as muted failures.
-- Manual test selection can match more binaries than intended, especially IDs with `::`.
+```yaml
+- label: ":rust: Rust / nextest"
+  key: rust-nextest
+  parallelism: 2
+  commands:
+    - cd rust
+    - mkdir -p target
+    - bin/discover > target/selectors.txt
+    - bktest run
+  env:
+    BUILDKITE_TEST_ENGINE_SELECTOR_FILE: target/selectors.txt
+  plugins:
+    - tests#v1.3.0:
+        test-runner: custom
+        test-cmd: "bin/test {{testExamples}}"
+        result-path: target/nextest/ci/buildkite.xml
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+        tags:
+          - "language.name=rust"
+          - "test.framework.name=nextest"
+    - mise#v1.1.6:
+        dir: rust
+  artifact_paths:
+    - rust/target/nextest/ci/buildkite.xml
+```
+
+### What to change
+
+- **Directory:** change `cd rust` and the mise plugin's `dir` to your Cargo workspace. Copy both scripts and merge the nextest config into yours.
+- **Paths:** update `artifact_paths` to the report's path from the checkout root. If you move the report, keep `result-path` in sync with `bin/test`. If you move the selector file, update the redirect and `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` together.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Python 3.8 or later, Rust from `rust-toolchain.toml`, and nextest from `mise.toml` in this directory. These selectors belong to the example; run `bin/discover` to find yours:
+Use Python 3.8 or later, Rust from [rust-toolchain.toml](rust-toolchain.toml), and nextest from [mise.toml](mise.toml). Run these commands in this directory. This doesn't upload results.
 
 ```bash
 bin/discover
-bin/test rust-example
 bin/test rust-example::arithmetic
 ```
 
-Each run replaces `target/nextest/ci/buildkite.xml`, so use separate checkouts for concurrent shards.
+## Limits
+
+- A binary stays on one job. Run doctests separately.
+- bktest can't retry individual tests. Muting doesn't change the job outcome: nextest exits with `100` for test failures, and bktest only treats exit code `1` as muted failures.

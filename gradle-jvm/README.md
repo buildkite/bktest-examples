@@ -1,58 +1,71 @@
-# Split Kotlin and Java Gradle tests across Buildkite jobs
+# Kotlin and Java with Gradle
 
-Discover Kotlin and Java test classes with Gradle once, then split them across parallel jobs with bktest's custom runner. The Android test collector's Gradle plugin, which works with any JVM project, sends results to Test Engine.
+Discover Kotlin and Java test classes once, then split them across parallel jobs.
 
-## Pipeline
+## How it works
 
-Copy the `Discover Kotlin / Java tests` and `Kotlin / Java` steps from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt them](../README.md#adapt-a-step). Discovery dry-runs every module's `test` task and saves the class lists as artifacts. Each job downloads them and runs only its classes.
+- [test-splitting.gradle.kts](test-splitting.gradle.kts) discovers classes for Gradle's `test` task, as set in [gradle.properties](gradle.properties). The bktest custom runner splits the classes across two jobs.
+- The Android test collector's Gradle plugin uploads results from the JUnit Platform. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in the [Kotlin](kotlin/build.gradle.kts) and [Java](java/build.gradle) modules.
 
-- Keep the `unset BUILDKITE_ANALYTICS_TOKEN` line in discovery. With a token, the collector uploads every discovered test as skipped.
-- Keep `--no-configuration-cache`. The split script doesn't support Gradle's configuration cache.
-- Keep `--no-daemon` if Gradle runs directly on your agents, so jobs don't leave Gradle running.
+See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
 
-## Test collector
+## Pipeline steps
 
-Use JDK 17 or later and Gradle 8.3 or later, with JUnit 4, JUnit Jupiter, or Kotest tests. The Kotlin module uses the Kotlin DSL and the Java module uses the Groovy DSL, so copy whichever matches your build.
+Copy both steps into your pipeline. The discovery step lists test classes and uploads the selector files without reporting test results:
 
-1. Declare collector plugin 0.4.1 once in the root build file:
+```yaml
+- label: ":gradle: Discover Kotlin / Java tests"
+  key: gradle-jvm-discover
+  commands:
+    - cd gradle-jvm
+    # With a token, the collector would upload every discovered test as skipped.
+    - unset BUILDKITE_ANALYTICS_TOKEN
+    - ./gradlew --no-daemon --no-configuration-cache splitTests -PdiscoverTests
+  plugins:
+    - mise#v1.1.6:
+        dir: gradle-jvm
+  artifact_paths:
+    - gradle-jvm/**/build/test-selectors/*.txt
+```
 
-   ```kotlin
-   // build.gradle.kts
-   plugins {
-       id("com.buildkite.test-collector-android.unit-test-collector-plugin") version "0.4.1" apply false
-   }
-   ```
+The shard jobs run after discovery. Each downloads the selectors and runs its assigned classes:
 
-   ```groovy
-   // build.gradle
-   plugins {
-       id 'com.buildkite.test-collector-android.unit-test-collector-plugin' version '0.4.1' apply false
-   }
-   ```
+```yaml
+- label: ":gradle: Kotlin / Java"
+  key: gradle-jvm
+  parallelism: 2
+  commands:
+    - buildkite-agent artifact download "gradle-jvm/*/test-selectors/*.txt" . --step gradle-jvm-discover
+    - cd gradle-jvm
+    - bktest run
+  env:
+    BUILDKITE_TEST_ENGINE_SELECTOR_FILE: build/test-selectors/all.txt
+  plugins:
+    - tests#v1.3.0:
+        test-runner: custom
+        test-cmd: "./gradlew --no-daemon --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: gradle-jvm
+  depends_on: gradle-jvm-discover
+```
 
-   Then apply it without a version in each module with tests, as in [kotlin/build.gradle.kts](./kotlin/build.gradle.kts) and [java/build.gradle](./java/build.gradle). If your modules get their plugins from convention plugins in `buildSrc` or `build-logic`, add `implementation("com.buildkite.test-collector-android:unit-test-collector-plugin:0.4.1")` to that build instead, and apply the plugin ID in your convention plugin.
-1. Copy [test-splitting.gradle.kts](./test-splitting.gradle.kts) to your project root and apply it from the root build file, with `apply(from = "test-splitting.gradle.kts")` or `apply from: 'test-splitting.gradle.kts'`.
-1. Add `splitTestTask=test` to the root `gradle.properties`, as in [gradle.properties](./gradle.properties).
+### What to change
 
-See [Android](https://buildkite.com/docs/pipelines/configure/tests/test-collection/android-collectors#android).
-
-## Limits
-
-- Only Gradle `Test` tasks. To split another task, such as `integrationTest`, add a separate step that passes `-PsplitTestTask=integrationTest` to both Gradle commands.
-- Splits whole outer classes, including nested and parameterized tests.
-- Tests missing from `build/test-selectors/all.txt` never run in split jobs. Check it lists every test class.
-- Class names must be unique across modules.
-- New classes use default timings until history appears, which can take about an hour.
-- bktest doesn't read results from this step, so it can't retry or mute tests. Gradle failures fail the job.
-- Every job configures and compiles, and split test tasks never come from the build cache.
+- **Directory:** change `cd gradle-jvm` and the mise plugin's `dir` in both steps. Copy the splitting script into your Gradle root and apply it from the root build file.
+- **Selector paths:** update the project prefix in `artifact_paths` and `artifact download`. Keep `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` pointed at the downloaded `all.txt`, relative to the Gradle root.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use JDK 17 from `mise.toml` in this directory. Replace the class names with ones from discovery:
+Use JDK 17 from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 ./gradlew --no-configuration-cache splitTests -PdiscoverTests
-./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.jvm.CartTest com.buildkite.examples.jvm.ShippingTest"
+./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.jvm.CartTest"
 ```
 
-Without `BUILDKITE_ANALYTICS_TOKEN`, nothing uploads.
+## Limits
+
+This example splits Gradle `Test` tasks by class. Class names must be unique across modules. bktest can't retry or mute tests because it doesn't read the results.

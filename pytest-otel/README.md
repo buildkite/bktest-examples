@@ -1,30 +1,48 @@
 # pytest OpenTelemetry
 
-Send pytest results to Test Engine as OpenTelemetry spans, with SQLite child spans from xdist workers. The Python test collector creates the OpenTelemetry provider.
+Send pytest results and SQLite spans to Test Engine with the Python test collector.
 
-## Pipeline
+## How it works
 
-Copy the `pytest (OpenTelemetry)` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). `BUILDKITE_ANALYTICS_OTEL_ENABLED` turns on OpenTelemetry collection, `BUILDKITE_TESTS_OTLP_RELAY` makes bktest forward the collector's spans to Test Engine and refresh their token, and `PYTEST_ADDOPTS` starts three xdist workers. See [Relay OpenTelemetry traces](https://github.com/buildkite/bktest/tree/v3.7.0#relay-opentelemetry-traces).
+- `bktest run` starts pytest in one job with three workers to show OpenTelemetry collection under xdist.
+- Install the packages in [requirements.txt](requirements.txt) and instrument SQLite in [conftest.py](conftest.py). The collector creates the OpenTelemetry provider and sends spans through the relay.
 
-## Test collector
+See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
 
-Use Python 3.10 or later, pytest 7 or later, and `buildkite-test-collector[otel]` 1.10.0 or later, as in [requirements.txt](./requirements.txt). The collector doesn't instrument libraries itself: turn on your instrumentation in [conftest.py](./conftest.py), before the session starts. Set `testpaths` in [pytest.ini](./pytest.ini) to your tests. See [Collecting pytest tests with OpenTelemetry](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector-collecting-pytest-tests-with-opentelemetry) and the collector's [OpenTelemetry guide](https://github.com/buildkite/bktest/blob/test-collector-python/v1.10.0/test-collector-python/docs/opentelemetry.md#child-spans-and-instrumentation).
+## Pipeline step
 
-OpenTelemetry collection is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so review what your instrumentation records.
+Copy this step into your pipeline:
 
-## Expected traces
-
-```text
-test.execution "tests/test_sqlite.py::test_sqlite_finds_the_saved_widget"
-└── test.body
-    ├── CREATE
-    ├── INSERT
-    └── SELECT
+```yaml
+- label: ":pytest: pytest (OpenTelemetry)"
+  key: pytest-otel-relay
+  commands:
+    - cd pytest-otel
+    - pip install -r requirements.txt
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_OTEL_ENABLED: "true"
+    BUILDKITE_TESTS_OTLP_RELAY: "true"
+    PYTEST_ADDOPTS: "-n 3"
+  plugins:
+    - tests#v1.3.0:
+        test-runner: pytest
+        test-file-pattern: "tests/**/test_*.py"
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: pytest-otel
 ```
+
+### What to change
+
+- **Directory:** change `cd pytest-otel` and the mise plugin's `dir` to your pytest project directory. Set `test-file-pattern` to match your tests.
+- **Location prefix:** don't set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` for pytest. The Python test collector ignores it, so selectors won't match.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Python from `mise.toml` and run these commands from this directory:
+Use Python from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 pip install -r requirements.txt

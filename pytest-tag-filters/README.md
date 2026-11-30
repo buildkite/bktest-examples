@@ -1,33 +1,49 @@
 # pytest tag filters
 
-Run only the pytest tests with an execution tag, such as `component:frontend`, split across parallel jobs with bktest.
+Run only pytest tests with an execution tag, such as `component:frontend`.
 
-## Pipeline
+## How it works
 
-Copy the `pytest (tag filters)` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). Set `tag-filters` to the tag to run. bktest applies the filter through the Python test collector, so the collector is required.
+- `bktest run` splits test files across two jobs. The Python test collector applies the filter and uploads the results.
+- Install the collector from [requirements.txt](requirements.txt) and mark tests with `@pytest.mark.execution_tag("component", "frontend")`, as in [test_user.py](tests/test_user.py).
 
-## Test collector
+See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
 
-Add `buildkite-test-collector` to your test dependencies, as in [requirements.txt](./requirements.txt), and tag your tests:
+## Pipeline step
 
-```python
-import pytest
+Copy this step into your pipeline:
 
-from blog import profile_path
-
-
-@pytest.mark.execution_tag("component", "frontend")
-def test_blog_profile_links_to_the_user():
-    assert profile_path("ada") == "/users/ada"
+```yaml
+- label: ":pytest: pytest (tag filters)"
+  key: pytest-tag-filters
+  parallelism: 2
+  commands:
+    - cd pytest-tag-filters
+    - pip install -r requirements.txt
+    - bktest run
+  plugins:
+    - tests#v1.3.0:
+        test-runner: pytest
+        test-file-pattern: "tests/**/test_*.py"
+        tag-filters: "component:frontend"
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: pytest-tag-filters
 ```
 
-See [execution tags](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector-upload-custom-tags-for-test-executions).
+### What to change
+
+- **Directory:** change `cd pytest-tag-filters` and the mise plugin's `dir` to your pytest project directory. Set `test-file-pattern` to match your tests.
+- **Tag filter:** set `tag-filters` to one `key:value` pair. Tag filters don't work with Test Scheduler pools.
+- **Location prefix:** don't set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` for pytest. The Python test collector ignores it, so selectors won't match.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Python from `mise.toml` and run these commands from this directory. Running pytest directly runs every test; only bktest applies the filter.
+Use Python from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 pip install -r requirements.txt
-pytest
+pytest --tag-filters component:frontend
 ```
