@@ -8,6 +8,5 @@ Buildkite::TestCollector.configure(
   tags: {
     "test.framework.name" => "cucumber",
     "test.framework.version" => Cucumber::VERSION,
-    "custom.tag.from" => "upload",
   },
 )

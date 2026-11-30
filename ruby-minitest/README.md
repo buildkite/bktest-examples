@@ -8,7 +8,7 @@ Copy the `Minitest` step from [pipeline.yml](../.buildkite/pipeline.yml) and [ad
 
 ## Test collector
 
-Add `buildkite-test_collector` and configure it with `hook: :minitest` in a helper your tests require, as in [test_helper.rb](./test_helper.rb). Keep the `TEST_FILES` handling in [Rakefile](./Rakefile) so each job runs only its files. See [minitest collector](https://buildkite.com/docs/pipelines/configure/tests/test-collection/ruby-collectors#minitest-collector).
+Add `buildkite-test_collector` and configure it with `hook: :minitest` in a helper your tests require, as in [test/test_helper.rb](./test/test_helper.rb). Keep the `TEST_FILES` handling in [Rakefile](./Rakefile) so each job runs only its files. See [minitest collector](https://buildkite.com/docs/pipelines/configure/tests/test-collection/ruby-collectors#minitest-collector).
 
 ## Run locally
 
