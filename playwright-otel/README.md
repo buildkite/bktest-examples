@@ -4,7 +4,7 @@ Send Playwright results to Test Engine as OpenTelemetry spans, including spans f
 
 ## How it works
 
-- `bktest run` selects specs that match `test-file-pattern`. This example uses the custom runner to test the OpenTelemetry collector, so bktest doesn't read results and can't retry or mute tests.
+- `bktest run` selects specs that match `test-file-pattern`. With the custom runner, bktest doesn't read the results and can't retry or mute tests. To enable retries, start with the [Playwright example](../playwright/) and set `retry-count`.
 - The reporter in [playwright.config.js](playwright.config.js) sends spans through the relay. Version 3 of the OpenTelemetry SDK requires Node.js 22.15 or later.
 
 See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
