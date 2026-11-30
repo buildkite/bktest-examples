@@ -1,0 +1,16 @@
+steps:
+  - label: ":rspec: Run and inspect the pool with bktest main via public DNS"
+    timeout_in_minutes: 12
+    command: bash .buildkite/scheduler-main-ci.sh run
+    env:
+      BUILDKITE_TEST_ENGINE_POOL_ID: "$BUILDKITE_TEST_ENGINE_POOL_ID"
+      BUILDKITE_TEST_ENGINE_POOL_FALLBACK: "$BUILDKITE_TEST_ENGINE_POOL_FALLBACK"
+    plugins:
+      - tests#v1.3.0:
+          test-runner: rspec
+          suite-slug: "$BUILDKITE_TEST_ENGINE_SUITE_SLUG"
+          result-path: tmp/rspec.json
+          upload-results: false
+          client-version: "${BKTEST_VERSION:-3.7.0}"
+      - mise#v1.1.6:
+          dir: rspec-collector
