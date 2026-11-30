@@ -1,24 +1,48 @@
 # RSpec OpenTelemetry
 
-Send RSpec results to Test Engine as OpenTelemetry spans, with Active Record child spans from queries against SQLite. The Ruby test collector configures the OpenTelemetry SDK.
+Send RSpec results and Active Record spans to Test Engine with the Ruby test collector.
 
-## Pipeline
+## How it works
 
-Copy the `RSpec (OpenTelemetry)` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). `BUILDKITE_TESTS_OTLP_RELAY` makes bktest forward the collector's spans to Test Engine and refresh their token. See [Relay OpenTelemetry traces](https://github.com/buildkite/bktest/tree/v3.7.0#relay-opentelemetry-traces).
+- `bktest run` runs RSpec in one job. On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb).
+- The collector sends results through the relay. The [widget spec](spec/widget_spec.rb) adds `Widget.create!`, `Widget#save!`, and `Widget query` spans.
 
-## Test collector
+See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
 
-Add the gems from [Gemfile](./Gemfile). In [spec/spec_helper.rb](./spec/spec_helper.rb), require the Active Record instrumentation, then configure the collector with `otel_enabled: true`. The collector configures the SDK and installs the instrumentation when the suite starts. See [Add instrumentation](https://buildkite.com/docs/pipelines/configure/tests/test-collection/ruby-collectors#collecting-rspec-tests-with-opentelemetry-add-instrumentation) and the collector's [OpenTelemetry guide](https://github.com/buildkite/bktest/blob/test-collector-ruby/v2.17.1/test-collector-ruby/docs/opentelemetry.md#choosing-instrumentation).
+## Pipeline step
 
-OpenTelemetry collection is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so review what your instrumentation records.
+Copy this step into your pipeline:
 
-## Expected traces
+```yaml
+- label: ":rspec: RSpec (OpenTelemetry)"
+  key: rspec-otel
+  commands:
+    - cd rspec-otel
+    - bundle install
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_LOCATION_PREFIX: rspec-otel
+    BUILDKITE_TESTS_OTLP_RELAY: "true"
+  plugins:
+    - tests#v1.3.0:
+        test-runner: rspec
+        result-path: tmp/rspec.json
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: rspec-otel
+```
 
-[The widget spec](./spec/widget_spec.rb) produces `create!`, `save!`, and query spans. Active Record spans don't include SQL.
+### What to change
+
+- **Directory:** change `cd rspec-otel` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run RSpec from, relative to the repository root, or remove it if you run from the root.
+- **Results:** set `result-path` if you want bktest to write RSpec's JSON report to a different path.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Ruby from `mise.toml` in this directory:
+Use Ruby from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 bundle install

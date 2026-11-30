@@ -1,10 +1,17 @@
-# Split Android JVM unit tests across Buildkite jobs
+# Android JVM unit tests
 
-Discover Android JVM test classes with Gradle once, then split them across parallel jobs with bktest's custom runner. The Android test collector sends results to Test Engine.
+Discover Android JVM test classes once, then split them across parallel jobs.
 
-## Pipeline
+## How it works
 
-Copy the `Discover JVM tests` and `Android` steps from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt them](../README.md#adapt-a-step). Discovery dry-runs `testDebugUnitTest` in every module and saves the class lists as artifacts. The Docker plugin mounts `buildkite-agent` so each shard can download those artifacts and mounts `bktest` to split the classes inside the Android SDK container.
+- [test-splitting.gradle.kts](test-splitting.gradle.kts) discovers classes with `testDebugUnitTest`. The bktest custom runner splits those classes across two jobs.
+- The Android test collector uploads results. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in each test module, as in [app/build.gradle.kts](app/build.gradle.kts).
+
+See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime, or the [Gradle JVM example](../gradle-jvm/README.md) for projects without Android.
+
+## Pipeline steps
+
+Copy both steps into your pipeline. The discovery step lists the test classes and uploads the selector files:
 
 ```yaml
 - label: ":android: Discover JVM tests"
@@ -17,7 +24,11 @@ Copy the `Discover JVM tests` and `Android` steps from [pipeline.yml](../.buildk
         image: ghcr.io/cirruslabs/android-sdk:36@sha256:f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31
   artifact_paths:
     - android/**/build/test-selectors/*.txt
+```
 
+The shard jobs run after discovery. Each downloads the selectors and runs its assigned classes in the Android SDK container:
+
+```yaml
 - label: ":android: Android"
   key: android
   parallelism: 2
@@ -44,41 +55,22 @@ Copy the `Discover JVM tests` and `Android` steps from [pipeline.yml](../.buildk
   depends_on: android-discover
 ```
 
-Keep `client-os: linux` so the Tests plugin downloads the client for the container. Set `client-arch` if the container and agent architectures differ.
+### What to change
 
-## Test collector
-
-Use JDK 17 or later, Android SDK 36, and Gradle 9.6.0 or later. Copy [test-splitting.gradle.kts](./test-splitting.gradle.kts) to your project root and add `apply(from = "test-splitting.gradle.kts")` to the root `build.gradle.kts`.
-
-Declare collector plugin 0.4.1 once in the root build file:
-
-```kotlin
-// build.gradle.kts
-plugins {
-    id("com.buildkite.test-collector-android.unit-test-collector-plugin") version "0.4.1" apply false
-}
-```
-
-Then apply it without a version in each module with tests, as in [app/build.gradle.kts](./app/build.gradle.kts). See [Android](https://buildkite.com/docs/pipelines/configure/tests/test-collection/android-collectors#android).
-
-To split another variant, pass the same `-PsplitTestTask`, such as `-PsplitTestTask=testDemoDebugUnitTest`, to both Gradle commands. For Kotlin or Java projects without Android, see the [Kotlin and Java example](../gradle-jvm/README.md).
-
-## Limits
-
-- Only JVM `Test` tasks, not instrumented tests. Use a separate step and test suite for each variant.
-- Splits whole outer classes or suites, including nested, parameterized, and factory tests.
-- Binary class names must be unique across modules, with no whitespace, apostrophes, or `*`.
-- Disabled, skipped, and empty tasks add no classes. Missing owners and skipped assigned tasks fail the job.
-- New classes use default timings until history appears, which can take about an hour.
-- bktest doesn't read results from this step, so it can't retry or mute tests. Gradle failures fail the job.
-- Every job configures and compiles. Keep `--no-configuration-cache`; test tasks always rerun.
-- Discovery and Docker add overhead. Measure before expecting a speedup, and watch for order-dependent tests.
+- **Directory:** change `cd android` in both steps. Copy the splitting script into your Gradle root and apply it from the root build file.
+- **Selector paths:** update the project prefix in `artifact_paths` and `artifact download`. Keep `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` pointed at the downloaded `all.txt`, relative to the Gradle root.
+- **SDK and variant:** use the same SDK image in both steps. For another variant, pass the same `-PsplitTestTask` to both Gradle commands. Keep `client-os: linux` for the container.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use JDK 17 and Android SDK 36 in this directory. Replace the class name with one from discovery:
+Use JDK 17, Android SDK 36, and the [Gradle 9.9.2 wrapper](gradle/wrapper/gradle-wrapper.properties). Run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 ./gradlew --no-configuration-cache splitTests -PdiscoverTests
 ./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.ParcelRouteTest"
 ```
+
+## Limits
+
+This example splits JVM unit tests, not instrumented tests. bktest can't retry or mute tests because it doesn't read the results.

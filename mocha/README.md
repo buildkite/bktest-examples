@@ -1,30 +1,50 @@
 # Mocha
 
-Split your Mocha files across parallel jobs with bktest's custom runner and send results to Test Engine with the JavaScript test collector.
+Split Mocha test files across parallel jobs and send results to Test Engine with the JavaScript test collector.
 
-## Pipeline
+## How it works
 
-Copy the `Mocha` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step).
+- `bktest run` splits whole files across two jobs with the custom runner. It doesn't read Mocha results, so it can't retry or mute tests.
+- [reporter-config.json](reporter-config.json) enables the console reporter and the collector's reporter. The collector uploads results.
 
-`test-file-pattern` discovers files; `test-cmd` runs only each job's assignments. Mocha uses the custom runner, which splits whole files rather than individual tests and does not support automatic retries. This example does not configure a local result file or demonstrate muting.
+See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
 
-The test collector uploads results, so keep `upload-results: false`.
+## Pipeline step
 
-## Test collector
+Copy this step into your pipeline:
 
-Add `buildkite-test-collector` and `mocha-multi-reporters` to your dependencies and copy [reporter-config.json](./reporter-config.json). It enables the console reporter and `buildkite-test-collector/mocha/reporter`.
+```yaml
+- label: ":mocha: Mocha"
+  key: mocha
+  parallelism: 2
+  commands:
+    - cd mocha
+    - npm ci
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_LOCATION_PREFIX: mocha
+  plugins:
+    - tests#v1.3.0:
+        test-runner: custom
+        test-cmd: "npx mocha {{testExamples}} --reporter mocha-multi-reporters --reporter-options configFile=reporter-config.json"
+        test-file-pattern: "src/**/*.test.js"
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: mocha
+```
 
-Mocha 12 requires collector 1.16.1 or later and `mocha-multi-reporters` 1.5.2 or later.
+### What to change
 
-For tests in a subdirectory of a monorepo, set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to that directory, as our pipeline does with `mocha`. The collector reports repository-relative file locations.
+- **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`. Set `test-file-pattern` to match your test files and point `test-cmd` to your reporter config.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Mocha from so reported file locations are relative to the repository root. Remove it if you run from the root.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Node from `mise.toml` and run these commands in this directory:
+Use Node.js from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 npm ci
 npm test
 ```
-
-Without `BUILDKITE_ANALYTICS_TOKEN`, the collector reports a missing token and does not upload results; local assertions still run.
