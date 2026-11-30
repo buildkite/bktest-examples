@@ -55,4 +55,4 @@ bundle exec rake test
 
 ## Limits
 
-Keep `minitest` on `~> 5.0`. Minitest 6 no longer loads plugins automatically, and this collector version doesn't opt in. The custom runner doesn't read results, so `bktest` can't retry or mute these tests.
+The custom runner doesn't read results, so `bktest` can't retry or mute these tests.
