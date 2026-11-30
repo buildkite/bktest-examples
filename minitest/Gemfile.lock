@@ -4,16 +4,23 @@ GEM
     buildkite-test_collector (2.17.2)
       concurrent-ruby
       logger
-    concurrent-ruby (1.3.7)
+    concurrent-ruby (1.3.8)
     logger (1.7.0)
     minitest (5.27.0)
-    rake (13.3.1)
+    rake (13.4.2)
 
 PLATFORMS
-  aarch64-linux
-  arm64-darwin-24
+  aarch64-linux-gnu
+  aarch64-linux-musl
+  arm-linux-gnu
+  arm-linux-musl
+  arm64-darwin
   ruby
-  x86_64-linux
+  x86-linux-gnu
+  x86-linux-musl
+  x86_64-darwin
+  x86_64-linux-gnu
+  x86_64-linux-musl
 
 DEPENDENCIES
   buildkite-test_collector (= 2.17.2)
@@ -22,10 +29,10 @@ DEPENDENCIES
 
 CHECKSUMS
   buildkite-test_collector (2.17.2) sha256=7d2dd8e27826abd43eb0b1501dbacccc11536d64efa2cb5b95cd0497b497c743
-  concurrent-ruby (1.3.7) sha256=4412caec3a5ea2e5fdc52076724c071a81f2c0593d83b2ac8cbb8ca63b3151b0
+  concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
-  rake (13.3.1) sha256=8c9e89d09f66a26a01264e7e3480ec0607f0c497a861ef16063604b1b08eb19c
+  rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
 
 BUNDLED WITH
   4.0.20
