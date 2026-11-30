@@ -100,8 +100,26 @@ steps:
           - bundle install
           - mkdir -p tmp
           - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: cucumber
+              test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
+              result-path: tmp/cucumber.json
+              location-prefix: cucumber
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: cucumber
+
+      - label: ":cucumber: Cucumber (test collector)"
+        key: cucumber-collector
+        parallelism: 2
+        commands:
+          - cd cucumber-collector
+          - bundle install
+          - mkdir -p tmp
+          - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber-collector
         plugins:
           - tests#v1.3.0:
               test-runner: cucumber
@@ -109,7 +127,7 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: cucumber
+              dir: cucumber-collector
 
   - group: ":javascript: JavaScript"
     steps:
@@ -134,12 +152,28 @@ steps:
 
       - label: ":vitest: Vitest"
         key: vitest
+        parallelism: 2
         commands:
           - cd vitest
           - npm ci
           - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: vitest
+              result-path: tmp/vitest-results.json
+              location-prefix: vitest
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: vitest
+
+      - label: ":vitest: Vitest (test collector)"
+        key: vitest-collector
+        commands:
+          - cd vitest-collector
+          - npm ci
+          - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-collector
         plugins:
           - tests#v1.3.0:
               test-runner: vitest
@@ -150,10 +184,10 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: vitest
+              dir: vitest-collector
 
       - label: ":vitest: Vitest (OpenTelemetry)"
-        key: vitest-otel-relay
+        key: vitest-otel
         commands:
           - cd vitest-otel
           - npm ci
@@ -181,8 +215,24 @@ steps:
           - cd jest
           - npm ci
           - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: jest
+              result-path: jest-result.json
+              location-prefix: jest
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: jest
+
+      - label: ":jest: Jest (test collector)"
+        key: jest-collector
+        parallelism: 2
+        commands:
+          - cd jest-collector
+          - npm ci
+          - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest-collector
         plugins:
           - tests#v1.3.0:
               test-runner: jest
@@ -192,10 +242,10 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: jest
+              dir: jest-collector
 
       - label: ":jest: Jest (OpenTelemetry)"
-        key: jest-otel-relay
+        key: jest-otel
         commands:
           - cd jest-otel
           - npm ci
@@ -216,11 +266,11 @@ steps:
       - label: ":jest: Plan Jest pool"
         key: jest-pool-plan
         commands:
-          - cd jest
+          - cd jest-collector
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
           - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest-collector
         plugins:
           - tests#v1.3.0:
               test-runner: jest
@@ -258,8 +308,25 @@ steps:
           - npm ci
           - npx playwright install --with-deps chromium
           - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: playwright
+              result-path: tmp/playwright-results.json
+              location-prefix: playwright
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: playwright
+
+      - label: ":playwright: Playwright (test collector)"
+        key: playwright-collector
+        parallelism: 2
+        commands:
+          - cd playwright-collector
+          - npm ci
+          - npx playwright install --with-deps chromium
+          - bktest run
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright-collector
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
@@ -267,7 +334,7 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: playwright
+              dir: playwright-collector
 
       - label: ":playwright: Playwright (OpenTelemetry)"
         key: playwright-otel
@@ -293,11 +360,11 @@ steps:
       - label: ":playwright: Plan Playwright pool"
         key: playwright-pool-plan
         commands:
-          - cd playwright
+          - cd playwright-collector
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
           - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
         env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: playwright-collector
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
@@ -317,17 +384,31 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: pytest
-              test-file-pattern: "tests/**/test_*.py"
-              upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest
 
-      - label: ":pytest: pytest (with xdist)"
-        key: pytest-xdist
+      - label: ":pytest: pytest (test collector)"
+        key: pytest-collector
         parallelism: 2
         commands:
-          - cd pytest
+          - cd pytest-collector
+          - pip install -r requirements.txt
+          - bktest run
+        plugins:
+          - tests#v1.3.0:
+              test-runner: pytest
+              test-file-pattern: "tests/**/test_*.py"
+              upload-results: false
+              client-version: "${BKTEST_VERSION:-3.7.0}"
+          - mise#v1.1.6:
+              dir: pytest-collector
+
+      - label: ":pytest: pytest (with xdist)"
+        key: pytest-collector-xdist
+        parallelism: 2
+        commands:
+          - cd pytest-collector
           - pip install -r requirements.txt
           - bktest run
         env:
@@ -339,7 +420,7 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: pytest
+              dir: pytest-collector
 
       - label: ":pytest: pytest (tag filters)"
         key: pytest-tag-filters
@@ -361,7 +442,7 @@ steps:
       - label: ":pytest: Plan pytest pool"
         key: pytest-pool-plan
         commands:
-          - cd pytest
+          - cd pytest-collector
           # Planning can collect individual tests from files flagged by Test Engine.
           - pip install -r requirements.txt
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
@@ -373,12 +454,12 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: pytest
+              dir: pytest-collector
 
       - label: ":pytest: Plan persistent pytest pool"
         key: pytest-persistent-pool-plan
         commands:
-          - cd pytest
+          - cd pytest-collector
           - pip install -r requirements.txt
           - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
           - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers-persistent.yml
@@ -389,10 +470,10 @@ steps:
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
-              dir: pytest
+              dir: pytest-collector
 
       - label: ":pytest: pytest (OpenTelemetry)"
-        key: pytest-otel-relay
+        key: pytest-otel
         commands:
           - cd pytest-otel
           - pip install -r requirements.txt

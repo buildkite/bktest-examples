@@ -1,20 +1,46 @@
 # Jest
 
-Split Jest tests across parallel jobs with bktest. The JavaScript test collector sends results to Test Engine.
+Run Jest and send results to Test Engine, without a test collector. See also the [test collector](../jest-collector/) and [OpenTelemetry](../jest-otel/) setups.
 
-## Pipeline
+## How it works
 
-Copy the `Jest` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). The step uses `retry-count` to retry failed tests with bktest. Keep `retry-cmd` to limit retries to files containing a failed test.
+This example:
 
-For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../README.md#adapt-a-test-scheduler-pool). `bktest pool run` starts a fresh Jest process for each batch.
+- Splits test files across two jobs with `bktest run`.
+- Reads the JSON report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
-## Test collector
+## Pipeline step
 
-Add `buildkite-test-collector` and keep the reporter and `testLocationInResults` from [jest.config.js](./jest.config.js). See [Jest](https://buildkite.com/docs/pipelines/configure/tests/test-collection/javascript-collectors#configure-the-test-framework-jest).
+Copy this step into your pipeline:
+
+```yaml
+- label: ":jest: Jest"
+  key: jest
+  parallelism: 2
+  commands:
+    - cd jest
+    - npm ci
+    - bktest run
+  plugins:
+    - tests#v1.3.0:
+        test-runner: jest
+        result-path: jest-result.json
+        location-prefix: jest
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: jest
+```
+
+### What to change
+
+- **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Location prefix:** set `location-prefix` to the test working directory relative to the repository root, or omit it at the root.
+- **Results:** change `result-path` to write the Jest report to a different path.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Node from `mise.toml` in this directory:
+Use Node.js from [mise.toml](mise.toml) and run these commands in this directory. This doesn't upload results.
 
 ```bash
 npm ci

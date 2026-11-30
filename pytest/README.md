@@ -1,27 +1,48 @@
 # pytest
 
-Split pytest tests across parallel jobs with bktest. The Python test collector sends results to Test Engine.
+Run pytest and send results to Test Engine, without a test collector. See also the [test collector](../pytest-collector/) and [OpenTelemetry](../pytest-otel/) setups.
 
-## Pipeline
+## How it works
 
-Copy the `pytest` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). Other steps build on it:
+This example:
 
-- `pytest (with xdist)` runs three workers in each job through `PYTEST_ADDOPTS`.
-- `Plan pytest pool` uploads [pool-workers.yml](./pool-workers.yml). `bktest pool run` starts a fresh pytest process for each batch.
-- `Plan persistent pytest pool` uploads [pool-workers-persistent.yml](./pool-workers-persistent.yml). `bktest pool run -- buildkite-pytest` keeps one process per worker, so startup and session fixtures run once. `buildkite-pytest` needs collector 1.10.0 or later; this example pins 1.10.0.
+- Splits test files across two jobs with `bktest run`.
+- Reads the JUnit XML report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
-For either pool example, copy the planner and its template, then [adapt the pair](../README.md#adapt-a-test-scheduler-pool).
+## Pipeline step
 
-## Test collector
+Copy this step into your pipeline:
 
-Add `buildkite-test-collector` to your test dependencies, as in [requirements.txt](./requirements.txt), and pytest loads it automatically. See [pytest collector](https://buildkite.com/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector).
+```yaml
+- label: ":pytest: pytest"
+  key: pytest
+  parallelism: 2
+  commands:
+    - cd pytest
+    - pip install -r requirements.txt
+    - bktest run
+  plugins:
+    - tests#v1.3.0:
+        test-runner: pytest
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: pytest
+```
+
+### What to change
+
+- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Python from `mise.toml` and run these commands from this directory:
+Use Python from [mise.toml](mise.toml) and run these commands in this directory. This doesn't upload results.
 
 ```bash
 pip install -r requirements.txt
 pytest
-pytest -n 3 # with three xdist workers
 ```
+
+## Limits
+
+Tag filters require the Python test collector.

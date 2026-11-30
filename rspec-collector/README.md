@@ -35,7 +35,7 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan RSpec pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../README.md#adapt-a-test-scheduler-pool). `bktest pool run -- bundle exec buildkite-rspec` keeps one RSpec process in each worker. It doesn't use the relay, so the collector uploads with the plugin's token.
+For Test Scheduler, copy `Plan RSpec pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run -- bundle exec buildkite-rspec` keeps one RSpec process in each worker. It doesn't use the relay, so the collector uploads with the plugin's token.
 
 ```yaml
 - label: ":rspec: Plan RSpec pool"
