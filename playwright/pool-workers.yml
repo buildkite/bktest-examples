@@ -1,6 +1,5 @@
 steps:
   - label: ":playwright: Playwright (Test Scheduler pool)"
-    key: playwright-pool-workers
     parallelism: 2
     commands:
       - cd playwright

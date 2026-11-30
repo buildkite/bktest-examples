@@ -1,6 +1,5 @@
 steps:
   - label: ":rspec: RSpec (Test Scheduler pool)"
-    key: rspec-pool-workers
     parallelism: 2
     commands:
       - cd rspec

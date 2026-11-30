@@ -22,6 +22,14 @@ NO_RESULTS = {
     "rspec-pool-plan", "jest-pool-plan", "playwright-pool-plan",
     "pytest-pool-plan", "pytest-persistent-pool-plan",
 }
+# Workers have no step key so a planner retry can upload the template again.
+POOL_WORKERS = {
+    ":rspec: RSpec (Test Scheduler pool)": "rspec-pool-workers",
+    ":jest: Jest (Test Scheduler pool)": "jest-pool-workers",
+    ":playwright: Playwright (Test Scheduler pool)": "playwright-pool-workers",
+    ":pytest: pytest (Test Scheduler pool)": "pytest-pool-workers",
+    ":pytest: pytest (Test Scheduler pool, persistent runner)": "pytest-persistent-pool-workers",
+}
 API_ERRORS = (OSError, ValueError, KeyError, TypeError)
 next_request = 0
 retry_deadline = float("inf")
@@ -88,6 +96,7 @@ def job_ids(build_number, verifier_job_id):
                 # The upload job is configured in Buildkite, not in pipeline.yml.
                 if key in NO_RESULTS or (not key and job["name"] == ":pipeline:"):
                     continue
+                key = key or POOL_WORKERS.get(job["name"])
                 if not key:
                     die(f"CONFIG ERROR: step has no key: {job['name']}")
                 jobs.setdefault(key, []).append(job["id"])

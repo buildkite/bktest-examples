@@ -18,8 +18,9 @@ A planner step discovers tests and uploads workers from a template. Each worker 
 
 - Use Test Engine Client 3.7.0 or later, with the same version and discovery settings in the planner and workers.
 - Keep the template path relative to the planner's working directory.
-- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG`, the pool ID, and the fallback flag in the template.
-- Keep the `unset` commands. Test Scheduler needs a token with job claims, which the client requests when the plugin's token is unset.
+- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG`, the pool ID, and the fallback flag in the template. The flag lets workers run their share of tests if planning falls back to a local split.
+- Unset `BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` so `bktest` requests a token with the job claims Test Scheduler needs.
+- Fresh-process workers unset `BUILDKITE_ANALYTICS_TOKEN` so `bktest` gives the collector its own upload token. Persistent-runner workers keep the variable because their collector uses it to upload results.
 
 ## OIDC token lifetime
 

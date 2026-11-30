@@ -1,6 +1,5 @@
 steps:
   - label: ":pytest: pytest (Test Scheduler pool)"
-    key: pytest-pool-workers
     parallelism: 2
     commands:
       - cd pytest

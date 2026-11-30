@@ -38,7 +38,7 @@ Copy the example's step from [pipeline.yml](./.buildkite/pipeline.yml), then:
 
 1. Copy the planning step and its worker template. Match the client version (`3.7.0` or later) and discovery settings in both.
 1. Point `--pipeline-upload` to the template relative to the planner's working directory. Keep the suite, pool ID, and fallback variables in the template.
-1. Keep the `unset` commands so `bktest` can request [tokens for the pool](./docs/example-notes.md#test-scheduler-pools). The example sets `--pool-lease-max-attempts 2` to demonstrate multiple leases; omit it to use the server default.
+1. Keep the `unset` commands. See [Test Scheduler pools](./docs/example-notes.md#test-scheduler-pools) for why they’re needed. The example sets `--pool-lease-max-attempts 2` to demonstrate multiple leases; omit it to use the server default.
 
 ## Failure demo
 

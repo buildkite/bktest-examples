@@ -1,6 +1,5 @@
 steps:
   - label: ":jest: Jest (Test Scheduler pool)"
-    key: jest-pool-workers
     parallelism: 2
     commands:
       - cd jest
