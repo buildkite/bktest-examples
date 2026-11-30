@@ -1,11 +1,11 @@
-mod tests {
-    #[test]
-    fn adds() {
-        assert_eq!(rust_example::add(7, 5), 12);
-    }
+use rust_example::add;
 
-    #[test]
-    fn adds_zero() {
-        assert_eq!(rust_example::add(9, 0), 9);
-    }
+#[test]
+fn adds_two_positive_integers() {
+    assert_eq!(add(7, 5), 12);
+}
+
+#[test]
+fn adds_zero_to_a_negative_number() {
+    assert_eq!(add(-9, 0), -9);
 }
