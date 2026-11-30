@@ -513,15 +513,19 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: custom
-              test-cmd: >-
-                sh -c 'docker run --rm --user 0:0 --volume "$$PWD:/workdir" --workdir /workdir
-                --env BUILDKITE_ANALYTICS_TOKEN --env BUILDKITE_BUILD_ID --env BUILDKITE_JOB_ID
-                --env BUILDKITE_BUILD_NUMBER --env BUILDKITE_BUILD_URL --env BUILDKITE_BRANCH --env BUILDKITE_COMMIT
-                ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
-                ./gradlew --no-configuration-cache --continue splitTests -PtestClasses="$$1"' sh '{{testExamples}}'
+              test-cmd: "./gradlew --no-configuration-cache --continue splitTests -PtestClasses='{{testExamples}}'"
               suite-slug: *examples_suite
               upload-results: false
+              client-os: linux
               client-version: *bktest_version
+          - docker#v5.14.0:
+              image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
+              user: "0:0"
+              mount-buildkite-agent: true
+              expand-volume-vars: true
+              volumes:
+                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest"
+              propagate-environment: true
 
   # Gradle runs on the agent, so --no-daemon keeps it from leaving daemons behind.
   - group: ":kotlin: Kotlin / Java"
