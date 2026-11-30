@@ -9,6 +9,7 @@ steps:
           - bundle install
           - bktest run
         env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: rspec
           BUILDKITE_TESTS_OTLP_RELAY: "true"
         plugins:
           - tests#v1.3.0:
@@ -46,6 +47,7 @@ steps:
           - bundle install
           - bktest run
         env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: rspec-otel
           BUILDKITE_TESTS_OTLP_RELAY: "true"
         plugins:
           - tests#v1.3.0:
@@ -114,26 +116,6 @@ steps:
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: mocha
-
-      - label: ":vitest: Vitest 4"
-        key: vitest-4
-        commands:
-          - cd vitest-4
-          - npm ci
-          - bktest run
-        env:
-          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-4
-        plugins:
-          - tests#v1.3.0:
-              test-runner: vitest
-              # CLI --reporter replaces configured reporters; keep the collector.
-              test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
-              retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
-              result-path: tmp/vitest-results.json
-              upload-results: false
-              client-version: "${BKTEST_VERSION:-3.7.0}"
-          - mise#v1.1.6:
-              dir: vitest-4
 
       - label: ":vitest: Vitest"
         key: vitest
@@ -237,13 +219,15 @@ steps:
           - cd cypress
           - CYPRESS_INSTALL_BINARY=0 npm ci
           - bktest run
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: cypress
         plugins:
           - tests#v1.3.0:
               test-runner: cypress
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - docker#v5.14.0:
-              image: cypress/included:15.18.1
+              image: cypress/included:16.4.0
               entrypoint: ""
               shell: ["/bin/bash", "-e", "-c"]
               expand-volume-vars: true
@@ -417,7 +401,6 @@ steps:
         key: swift-xctest
         commands:
           - cd swift-xctest
-          - swift package resolve
           - swift test --disable-swift-testing
         env:
           BUILDKITE_ANALYTICS_TAGS: '{"test.framework.name":"xctest","language.name":"swift"}'
@@ -429,9 +412,6 @@ steps:
           - docker#v5.14.0:
               image: "swift:6.4.3-noble"
               propagate-environment: true
-              environment:
-                - BUILDKITE_ANALYTICS_TOKEN
-                - BUILDKITE_ANALYTICS_TAGS
 
       - label: ":swift: XCUITest build and discover"
         key: swift-xcuitest-build
@@ -447,7 +427,7 @@ steps:
         commands:
           - buildkite-agent artifact download swift-xcuitest/artifacts/tests.tar.gz . --step swift-xcuitest-build
           - tar -xzf swift-xcuitest/artifacts/tests.tar.gz -C swift-xcuitest/artifacts
-          - bktest run --plan-out swift-xcuitest/artifacts/plan.json
+          - bktest run
         env:
           BUILDKITE_TEST_ENGINE_SELECTOR_FILE: swift-xcuitest/artifacts/selectors.txt
           BUILDKITE_TESTS_OTLP_RELAY: "true"
@@ -463,7 +443,6 @@ steps:
           queue: swift-macos-15-xcode-26-2
         artifact_paths:
           - swift-xcuitest/artifacts/results.xcresult/**/*
-          - swift-xcuitest/artifacts/plan.json
 
   - group: ":android: Android"
     steps:

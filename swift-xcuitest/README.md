@@ -18,7 +18,7 @@ This collector sends results only as OpenTelemetry spans, so OTLP ingestion must
 - Use a test plan with exactly one configuration, enabled. Remove disabled configurations too.
 - Keep `PRODUCT_NAME` equal to the target name, so timing selectors match `Target/Class`.
 - Only XCTest, not Swift Testing. Tests must not change between discovery and execution, and test identifiers can't contain whitespace, quotes, or backslashes.
-- New tests, first runs, and history older than seven days use default timings. Check `plan.json`.
+- New tests, first runs, and history older than seven days use default timings.
 - bktest doesn't read results from this step, so it can't retry or mute tests. Xcode and fastlane retries work, and each attempt is collected separately.
 - Relay delivery is best effort: missing results can leave a job green, and unfinished tests have no result.
 

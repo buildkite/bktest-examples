@@ -15,7 +15,7 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 | Playwright | [Test collector](./playwright/README.md) · [OpenTelemetry](./playwright-otel/README.md) | Parallel jobs and `pool run` with a fresh process per batch; step, action, and assertion spans |
 | Cypress | [Test collector](./cypress/README.md) | Parallel jobs in the Cypress Docker image |
 | Mocha | [Test collector](./mocha/README.md) | Custom runner that splits test files |
-| Vitest | [Test collector (5)](./vitest/README.md) · [Test collector (4)](./vitest-4/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; fetch spans |
+| Vitest | [Test collector](./vitest/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; fetch spans |
 | pytest | [Test collector](./pytest/README.md) · [OpenTelemetry](./pytest-otel/README.md) · [Tag filters](./pytest-tag-filters/README.md) | xdist, both `pool run` modes, and tag filters; collector-configured OpenTelemetry with SQLite spans |
 | XCTest / XCUITest | [SwiftPM test collector](./swift-xctest/README.md) · [Xcode OpenTelemetry](./swift-xcuitest/README.md) | SwiftPM on Linux without bktest; build once and split classes across Macs |
 | Android JVM / JUnit | [Test collector](./android/README.md) | Gradle class discovery and a custom runner |
@@ -28,7 +28,7 @@ Examples of collecting test results and splitting tests with [Test Engine](https
 Copy the example's step from [pipeline.yml](./.buildkite/pipeline.yml), then:
 
 1. Results go to the suite named after your pipeline. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
-1. Match `cd`, the mise plugin's `dir`, and repository-relative paths to your layout. Set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test directory if it isn't the repository root.
+1. Match `cd`, the mise plugin's `dir`, and repository-relative paths to your layout. Change or remove `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to match your layout, and don't set it for pytest.
 1. Use `oidc-lifetime` if your organization has a lower [OIDC token lifetime limit](./docs/example-notes.md#oidc-token-lifetime).
 
 > [!IMPORTANT]
@@ -48,4 +48,4 @@ Keep the `BUILDKITE_ANALYTICS_TOKEN` unset in the fresh-process workers too. Thi
 
 ## Failure demo
 
-The [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) runs [failures.yml](./.buildkite/failures.yml). Its builds fail on purpose: the RSpec fixtures demonstrate bktest retries and Test Engine flaky detection. The examples pipeline should stay green.
+The [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) runs [failures.yml](./.buildkite/failures.yml). Its builds fail on purpose: the RSpec fixtures demonstrate bktest retries and Test Engine flaky detection.

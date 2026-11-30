@@ -5,7 +5,6 @@
   "minitest": {"passed": 2, "pending": 1},
   "cucumber": {"passed": 4},
   "mocha": {"passed": 2},
-  "vitest-4": {"passed": 1, "pending": 1, "skipped": 2},
   "vitest": {"passed": 2, "skipped": 1},
   "vitest-otel-relay": {"passed": 1},
   "jest": {"passed": 5, "pending": 1},

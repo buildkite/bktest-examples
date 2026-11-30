@@ -8,7 +8,7 @@ This example:
 
 - Installs Go and gotestsum with [mise](mise.toml).
 - Splits the packages across two jobs with `bktest run`, which runs them with gotestsum.
-- Uploads the results with the Tests Buildkite plugin.
+- Uploads the results with bktest. The Tests Buildkite plugin enables uploads.
 
 ## Pipeline step
 
