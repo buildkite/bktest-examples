@@ -474,8 +474,7 @@ steps:
           - ./gradlew --no-configuration-cache splitTests -PdiscoverTests
         plugins:
           - docker#v5.14.0:
-              image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
-              user: "0:0"
+              image: ghcr.io/cirruslabs/android-sdk:36@sha256:f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31
         artifact_paths:
           - android/**/build/test-selectors/*.txt
 
@@ -496,12 +495,11 @@ steps:
               client-os: linux
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - docker#v5.14.0:
-              image: ghcr.io/cirruslabs/android-sdk:34@sha256:1c2e7e9c4490dbc1f85364556aa08e550945e6dffb29baab86d5fe2c7be0773a
-              user: "0:0"
+              image: ghcr.io/cirruslabs/android-sdk:36@sha256:f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31
               mount-buildkite-agent: true
               expand-volume-vars: true
               volumes:
-                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest"
+                - "$$BUILDKITE_TEST_ENGINE_CLIENT_PATH:/usr/local/bin/bktest:ro"
               propagate-environment: true
         depends_on: android-discover
 
