@@ -28,7 +28,7 @@ Copy this step into your pipeline:
 
 - **Directory:** <Which paths to change.>
 - **Without mise:** remove the mise plugin and install <runtime> on the agent.
-- **Test files:** set `test-file-pattern` to match your tests.
+- **Test files:** set `test-file-pattern` to match only your <runner> tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** <Where to set the report path.>
 - **Upload method:** <Which setting prevents duplicate uploads.>

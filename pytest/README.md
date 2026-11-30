@@ -36,7 +36,7 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`.
 - **Without mise:** remove the mise plugin and install Python on the agent.
-- **Test files:** set `test-file-pattern` to match your tests and exclude virtual environments.
+- **Test files:** set `test-file-pattern` to match only your pytest tests. This keeps `bktest` from collecting tests in virtual environments.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

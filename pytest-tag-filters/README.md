@@ -38,9 +38,10 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd pytest-tag-filters` and the mise plugin's `dir` to your pytest project directory.
 - **Without mise:** remove the mise plugin and install Python on the agent.
-- **Test files:** set `test-file-pattern` to match your tests.
+- **Test files:** set `test-file-pattern` to match only your pytest tests.
 - **Tag filter:** set `tag-filters` to one `key:value` pair. Tag filters don't work with Test Scheduler pools.
 - **Location prefix:** don't set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` for pytest. The Python test collector ignores it, so selectors won't match.
+- **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

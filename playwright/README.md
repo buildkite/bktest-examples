@@ -37,7 +37,7 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match only your Playwright specs.
+- **Test files:** set `test-file-pattern` to match only your Playwright tests.
 - **Results:** match `result-path` to the JSON reporter's output file.
 - **Browser dependencies:** `--with-deps` installs OS packages and requires root. Omit it on agents that already have those packages.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

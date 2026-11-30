@@ -10,7 +10,7 @@ Update the collector version in the manifests and lockfiles for every example th
 
 ## Bump the default client version
 
-Run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root to find version defaults. Run `rg -n 'such as `"3\.7\.0"`' --glob '*.md'` to find the matching version in prose. Update both, then verify without setting `BKTEST_VERSION`.
+Run `rg --hidden -l 'BKTEST_VERSION:-'` from the repository root to find version defaults. Run ``rg -nF 'set `client-version` to a plain version' --glob '*/README.md'`` to find the matching version in README prose. Update both, then verify without setting `BKTEST_VERSION`.
 
 ## Add an example
 

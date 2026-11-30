@@ -62,7 +62,7 @@ For Test Scheduler, copy `Plan Playwright pool` and [pool-workers.yml](./pool-wo
 
 - **Directory:** change `cd playwright-collector` and the mise plugin's `dir` to the directory with your `package.json`. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match only your Playwright specs.
+- **Test files:** set `test-file-pattern` to match only your Playwright tests.
 - **Pool worker template:** change the same directory, test file pattern, and location prefix in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** match `result-path` to the JSON reporter's output file.

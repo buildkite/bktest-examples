@@ -8,7 +8,7 @@ This example:
 
 - Splits test files across two jobs with `bktest run`.
 - Uploads results through the test collector. Add the package from [package.json](package.json) and keep its reporter and `testLocationInResults` in [jest.config.js](jest.config.js).
-- Retries failures up to three times. Keep `--runTestsByPath {{testExamples}}` in `retry-cmd` so Jest treats the assigned paths as file names, not regular expressions.
+- Retries failures up to three times. Keep `--runTestsByPath {{testExamples}}` in `retry-cmd` to retry only in files with a failed test. The default retry command in 3.7.0 omits those paths.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -63,7 +63,7 @@ For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.
 - **Directory:** change `cd jest-collector` and the mise plugin's `dir` to the directory with your `package.json`. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Jest tests.
-- **Pool worker template:** change the same directory, test file pattern, and location prefix in [pool-workers.yml](pool-workers.yml).
+- **Pool worker template:** change the same directory and location prefix in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** change `result-path` to write the Jest report to a different path.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.

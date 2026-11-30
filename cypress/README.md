@@ -44,7 +44,7 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd cypress` to the directory with your `package.json`.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
-- **Test files:** set `test-file-pattern` to match only your Cypress specs.
+- **Test files:** set `test-file-pattern` to match only your Cypress tests.
 - **Docker image:** match the image tag to the Cypress version in [package.json](package.json). `CYPRESS_INSTALL_BINARY=0` skips downloading the binary because the image supplies it.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

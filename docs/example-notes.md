@@ -22,7 +22,12 @@ Upload each test run once. When a test collector uploads the results, set `uploa
 
 ## Test Scheduler pools
 
-See [Adapt a Test Scheduler pool](test-scheduler-pools.md).
+A planner step discovers tests and uploads workers from a template. Each worker takes batches from the pool until none are left.
+
+- Use Test Engine Client 3.7.0 or later, with the same version and discovery settings in the planner and workers.
+- Keep the template path relative to the planner's working directory.
+- Keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG`, the pool ID, and the fallback flag in the template.
+- Keep the `unset` commands. Test Scheduler needs a token with job claims, which the client requests when the plugin's token is unset.
 
 ## OIDC token lifetime
 

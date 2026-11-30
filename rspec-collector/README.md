@@ -63,7 +63,7 @@ For Test Scheduler, copy `Plan RSpec pool` and [pool-workers.yml](./pool-workers
 
 - **Directory:** change `cd rspec-collector` and the mise plugin's `dir` to the directory with your `Gemfile`. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
-- **Pool worker template:** change the same directory and location prefix in [pool-workers.yml](pool-workers.yml).
+- **Pool worker template:** change the same directory in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Results:** change `result-path` to write the RSpec JSON report to a different path.

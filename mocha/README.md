@@ -40,7 +40,7 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`. Point `test-cmd` to your reporter config.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match your Mocha tests.
+- **Test files:** set `test-file-pattern` to match only your Mocha tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

@@ -46,6 +46,7 @@ Copy this step into your pipeline:
 - **Test files:** set `test-file-pattern` to match only your Vitest tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** to move the JSON report, change `result-path` in the step and `outputFile` in [vitest.config.js](vitest.config.js) for local runs.
+- **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

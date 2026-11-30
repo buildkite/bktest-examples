@@ -41,7 +41,7 @@ Copy this step into your pipeline:
 - **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
-- **Test files:** change `test-file-pattern` to match your test files. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.
+- **Test files:** set `test-file-pattern` to match only your Minitest tests. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

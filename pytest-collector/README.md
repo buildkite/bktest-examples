@@ -105,7 +105,7 @@ For either pool example, copy the planner and its template, then [adapt the pair
 
 - **Directory:** change `cd pytest-collector` and the mise plugin's `dir` to the directory with your `requirements.txt`. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Python on the agent.
-- **Test files:** set `test-file-pattern` to match your tests.
+- **Test files:** set `test-file-pattern` to match only your pytest tests.
 - **Pool worker templates:** change the same directory and test file pattern in [pool-workers.yml](pool-workers.yml) and [pool-workers-persistent.yml](pool-workers-persistent.yml).
 - **Location prefix:** don't set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` for pytest. The Python test collector ignores it, so selectors won't match.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.

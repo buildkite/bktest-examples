@@ -7,7 +7,7 @@ Run a Swift package's XCTest tests on Linux and send results to Test Engine with
 This example:
 
 - Runs only XCTest with `swift test --disable-swift-testing`. Add `BuildkiteTestCollector` to your test target as in [Package.swift](Package.swift).
-- Uploads results directly with the Swift test collector. The [XCUITest example](../swift-xcuitest/README.md) sends results through the OpenTelemetry relay instead.
+- Uploads results directly with the Swift test collector. The [XCUITest example](../swift-xcuitest/README.md) uses the 2.0 beta collector to send results through the OpenTelemetry relay instead.
 - Uses the Tests Buildkite plugin for the upload token without installing `bktest`. The plugin still requires `test-runner`.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
