@@ -1,6 +1,6 @@
 # pytest OpenTelemetry
 
-Send pytest results to Test Engine as OpenTelemetry spans, with SQLite and HTTP child spans from xdist workers. The Python test collector creates the OpenTelemetry provider.
+Send pytest results to Test Engine as OpenTelemetry spans, with SQLite child spans from xdist workers. The Python test collector creates the OpenTelemetry provider.
 
 ## Pipeline
 
@@ -15,15 +15,12 @@ OpenTelemetry collection is experimental. Child spans count toward your plan's [
 ## Expected traces
 
 ```text
-test.execution "tests/test_otel_spans.py::test_sql_queries"
+test.execution "tests/test_sqlite.py::test_sqlite_finds_the_saved_widget"
 └── test.body
-    └── create_and_find_widget
-        ├── CREATE
-        ├── INSERT
-        └── SELECT
+    ├── CREATE
+    ├── INSERT
+    └── SELECT
 ```
-
-The HTTP test has a urllib `GET` span.
 
 ## Run locally
 
