@@ -23,11 +23,10 @@ Copy this step into your pipeline:
     - cd cucumber
     - bundle install
     - mkdir -p tmp
-    - bktest run
+    - bundle exec bktest run
   plugins:
     - tests#v1.3.0:
         test-runner: cucumber
-        test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
         result-path: tmp/cucumber.json
         client-version: "${BKTEST_VERSION:-3.7.0}"
     - mise#v1.1.6:

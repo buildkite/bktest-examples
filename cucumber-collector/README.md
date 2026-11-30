@@ -23,13 +23,12 @@ Copy this step into your pipeline:
     - cd cucumber-collector
     - bundle install
     - mkdir -p tmp
-    - bktest run
+    - bundle exec bktest run
   env:
     BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber-collector
   plugins:
     - tests#v1.3.0:
         test-runner: cucumber
-        test-cmd: "bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}"
         result-path: tmp/cucumber.json
         upload-results: false
         client-version: "${BKTEST_VERSION:-3.7.0}"
