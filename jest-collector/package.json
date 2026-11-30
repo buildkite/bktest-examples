@@ -1,5 +1,5 @@
 {
-  "name": "bktest-examples-jest",
+  "name": "bktest-examples-jest-collector",
   "private": true,
   "scripts": {
     "test": "jest"

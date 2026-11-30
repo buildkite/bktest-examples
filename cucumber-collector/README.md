@@ -9,7 +9,7 @@ This example:
 - Splits features across two jobs with `bktest run`.
 - Uploads results through the test collector. Add the gem from [Gemfile](Gemfile) and enable the Cucumber hook in [env.rb](features/support/env.rb).
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -39,6 +39,7 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd cucumber-collector` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** keep `mkdir -p tmp` aligned with `result-path`. The JSON formatter doesn't create the directory.
 - **Command:** if your gems aren't on `PATH`, set `test-cmd` to `bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}`.

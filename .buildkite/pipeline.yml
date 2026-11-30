@@ -234,7 +234,7 @@ steps:
               test-runner: jest
               result-path: jest-result.json
               retry-count: 3
-              retry-cmd: "npx jest {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
+              retry-cmd: "npx jest --runTestsByPath {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
@@ -325,6 +325,7 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: playwright
+              test-file-pattern: "tests/**/*.spec.js"
               result-path: tmp/playwright-results.json
               upload-results: false
               client-version: "${BKTEST_VERSION:-3.7.0}"
@@ -379,6 +380,7 @@ steps:
         plugins:
           - tests#v1.3.0:
               test-runner: pytest
+              test-file-pattern: "tests/**/test_*.py"
               client-version: "${BKTEST_VERSION:-3.7.0}"
           - mise#v1.1.6:
               dir: pytest

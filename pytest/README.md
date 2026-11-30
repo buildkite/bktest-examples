@@ -9,7 +9,7 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Reads the JUnit XML report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -26,6 +26,7 @@ Copy this step into your pipeline:
   plugins:
     - tests#v1.3.0:
         test-runner: pytest
+        test-file-pattern: "tests/**/test_*.py"
         client-version: "${BKTEST_VERSION:-3.7.0}"
     - mise#v1.1.6:
         dir: pytest
@@ -34,6 +35,8 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`.
+- **Without mise:** remove the mise plugin and install Python on the agent.
+- **Test files:** set `test-file-pattern` to match only your pytest tests. This keeps `bktest` from collecting tests in virtual environments.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

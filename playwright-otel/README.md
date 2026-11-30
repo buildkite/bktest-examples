@@ -4,10 +4,12 @@ Send Playwright results to Test Engine as OpenTelemetry spans, including spans f
 
 ## How it works
 
-- `bktest run` selects specs that match `test-file-pattern`. With the custom runner, bktest doesn't read the results and can't retry or mute tests. To enable retries, start with the [Playwright collector example](../playwright-collector/) and set `retry-count`.
-- The reporter in [playwright.config.js](playwright.config.js) sends spans through the relay. Version 3 of the OpenTelemetry SDK requires Node.js 22.15 or later.
+This example:
 
-See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
+- Selects specs that match `test-file-pattern` with `bktest run`. `bktest` doesn't read this step's results, so it can't retry or mute tests. To enable retries, use the [test collector setup](../playwright-collector/) and set `retry-count`.
+- Sends spans through the relay with the reporter in [playwright.config.js](playwright.config.js). Version 3 of the OpenTelemetry SDK requires Node.js 22.15 or later.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -38,8 +40,10 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd playwright-otel` and the mise plugin's `dir` to the directory with your `package.json`. Set `test-file-pattern` to match your specs.
-- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Playwright from, relative to the repository root, or remove it if you run from the root.
+- **Directory:** change `cd playwright-otel` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Playwright tests.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Browser dependencies:** on Linux, `--with-deps` needs root to install OS packages. Omit it if the agent already has them.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

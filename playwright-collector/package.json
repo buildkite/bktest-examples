@@ -1,5 +1,5 @@
 {
-  "name": "bktest-examples-playwright",
+  "name": "bktest-examples-playwright-collector",
   "private": true,
   "scripts": {
     "test": "playwright test"

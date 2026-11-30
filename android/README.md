@@ -1,13 +1,15 @@
 # Android JVM unit tests
 
-Discover Android JVM test classes once, then split them across parallel jobs.
+Discover Android JVM test classes once, then split them across parallel jobs. For projects without Android, see the [Gradle JVM example](../gradle-jvm/README.md).
 
 ## How it works
 
-- [test-splitting.gradle.kts](test-splitting.gradle.kts) discovers classes with `testDebugUnitTest`. The bktest custom runner splits those classes across two jobs.
-- The Android test collector uploads results. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in each test module, as in [app/build.gradle.kts](app/build.gradle.kts).
+This example:
 
-See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime, or the [Gradle JVM example](../gradle-jvm/README.md) for projects without Android.
+- Discovers classes with `testDebugUnitTest` in [test-splitting.gradle.kts](test-splitting.gradle.kts). The `bktest` custom runner splits them across two jobs.
+- Uploads results with the Android test collector. Declare the plugin version in the [root build file](build.gradle.kts) with `apply false`, then apply it without a version in each test module, as in [app/build.gradle.kts](app/build.gradle.kts).
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline steps
 
@@ -64,7 +66,7 @@ The shard jobs run after discovery. Each downloads the selectors and runs its as
 
 ## Run locally
 
-Use JDK 17, Android SDK 36, and the [Gradle 9.9.2 wrapper](gradle/wrapper/gradle-wrapper.properties). Run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
+Use JDK 17, Android SDK 36, and the [Gradle 9.9.3 wrapper](gradle/wrapper/gradle-wrapper.properties). Run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
 
 ```bash
 ./gradlew --no-configuration-cache splitTests -PdiscoverTests
@@ -73,4 +75,4 @@ Use JDK 17, Android SDK 36, and the [Gradle 9.9.2 wrapper](gradle/wrapper/gradle
 
 ## Limits
 
-This example splits JVM unit tests, not instrumented tests. bktest can't retry or mute tests because it doesn't read the results.
+This example splits JVM unit tests, not instrumented tests. `bktest` can't retry or mute tests because it doesn't read the results.

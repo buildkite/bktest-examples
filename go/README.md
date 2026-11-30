@@ -8,7 +8,9 @@ This example:
 
 - Installs Go and gotestsum with [mise](mise.toml).
 - Splits the packages across two jobs with `bktest run`, which runs them with gotestsum.
-- Uploads the results with bktest. The Tests Buildkite plugin enables uploads.
+- Uploads the results with `bktest`. The Tests Buildkite plugin enables uploads.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -36,8 +38,7 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd go` and the mise plugin's `dir` to the directory with your `go.mod`.
-- **Without mise:** remove the mise plugin, and install Go and gotestsum on your agents.
-- **Test suite:** results go to a suite named after your pipeline, which the plugin creates if it doesn't exist. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+- **Without mise:** remove the mise plugin and install Go and gotestsum on the agent.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

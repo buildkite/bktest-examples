@@ -2,6 +2,10 @@
 
 These notes apply to several examples.
 
+## mise
+
+If your step uses the mise plugin, put a `mise.toml` in the directory set by `dir`. Use the example's `mise.toml` as a starting point.
+
 ## Test suite
 
 Results go to a suite named after your pipeline, which the plugin creates if it doesn't exist. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
@@ -14,7 +18,7 @@ Set `BUILDKITE_TESTS_OTLP_RELAY: "true"` to send spans through the Test Engine C
 
 ## One upload method
 
-Upload each test run once. When a test collector uploads the results, set `upload-results: false` on the Tests Buildkite plugin. The client still reads the results to retry failed tests.
+Upload each test run once. When a test collector uploads the results, set `upload-results: false` on the Tests Buildkite plugin. With `retry-count`, the client also reads the results to retry failed tests.
 
 ## Test Scheduler pools
 

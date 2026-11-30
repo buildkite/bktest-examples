@@ -4,10 +4,12 @@ Split nextest test binaries across parallel jobs and send JUnit results to Test 
 
 ## How it works
 
-- In each job, [bin/discover](bin/discover) lists test binaries. `bktest run` splits the binaries across two jobs and passes each job's assignments to [bin/test](bin/test).
-- [The nextest config](.config/nextest.toml) enables JUnit output. `bin/test` tags each result with its binary ID for timing-based splits, and bktest uploads the results.
+This example:
 
-See the [example notes](../docs/example-notes.md#oidc-token-lifetime) for OIDC token lifetime.
+- Lists test binaries in each job with [bin/discover](bin/discover). `bktest run` splits them across two jobs and passes each job's assignments to [bin/test](bin/test).
+- Writes JUnit results with [the nextest config](.config/nextest.toml). `bin/test` tags results with binary IDs for timing-based splits, and `bktest` uploads them.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -42,6 +44,7 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd rust` and the mise plugin's `dir` to your Cargo workspace. Copy both scripts and merge the nextest config into yours.
+- **Without mise:** remove the mise plugin and install Rust and nextest on the agent.
 - **Paths:** update `artifact_paths` to the report's path from the checkout root. If you move the report, keep `result-path` in sync with `bin/test`. If you move the selector file, update the redirect and `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` together.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
@@ -57,4 +60,4 @@ bin/test rust-example::arithmetic
 ## Limits
 
 - A binary stays on one job. Run doctests separately.
-- bktest can't retry individual tests. Muting doesn't change the job outcome: nextest exits with `100` for test failures, and bktest only treats exit code `1` as muted failures.
+- `bktest` can't retry individual tests. Muting doesn't change the job outcome: nextest exits with `100` for test failures, and `bktest` only treats exit code `1` as muted failures.

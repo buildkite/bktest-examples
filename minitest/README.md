@@ -7,9 +7,9 @@ Split Minitest files across parallel jobs and send the results to Test Engine wi
 This example:
 
 - Finds test files with `test-file-pattern` and passes each job's files to [Rake](Rakefile) in `TEST_FILES`.
-- Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and require [the test helper](test/test_helper.rb) from each test file. The helper loads Minitest before configuring the collector's hook.
+- Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and require [the test helper](test/test_helper.rb) from each test file. The helper starts Minitest with `minitest/autorun` and configures the collector.
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -39,8 +39,9 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
-- **Discovery:** change `test-file-pattern` to match your test files. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.
+- **Test files:** set `test-file-pattern` to match only your Minitest tests. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

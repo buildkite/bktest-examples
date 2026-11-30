@@ -8,9 +8,9 @@ This example:
 
 - Splits test files across two jobs with `bktest run`.
 - Uploads results through the test collector. Add the package from [package.json](package.json) and keep its reporter and `testLocationInResults` in [jest.config.js](jest.config.js).
-- Retries failures up to three times. Keep `retry-cmd` with `{{testExamples}}` to retry only in files containing a failed test. The default retry command in version 3.7.0 omits it.
+- Retries failures up to three times. Keep `--runTestsByPath {{testExamples}}` in `retry-cmd` to retry only in files with a failed test. The default retry command in 3.7.0 omits those paths.
 
-See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -31,7 +31,7 @@ Copy this step into your pipeline:
         test-runner: jest
         result-path: jest-result.json
         retry-count: 3
-        retry-cmd: "npx jest {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
+        retry-cmd: "npx jest --runTestsByPath {{testExamples}} --testNamePattern '{{testNamePattern}}' --json --testLocationInResults --outputFile {{resultPath}}"
         upload-results: false
         client-version: "${BKTEST_VERSION:-3.7.0}"
     - mise#v1.1.6:
@@ -61,6 +61,9 @@ For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.
 ### What to change
 
 - **Directory:** change `cd jest-collector` and the mise plugin's `dir` to the directory with your `package.json`. Keep `--pipeline-upload` relative to that directory.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Jest tests.
+- **Pool worker template:** change the same directory and location prefix in [pool-workers.yml](pool-workers.yml).
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** change `result-path` to write the Jest report to a different path.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.

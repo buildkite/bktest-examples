@@ -4,10 +4,12 @@ Split Mocha test files across parallel jobs and send results to Test Engine with
 
 ## How it works
 
-- `bktest run` splits whole files across two jobs with the custom runner. It doesn't read Mocha results, so it can't retry or mute tests.
-- [reporter-config.json](reporter-config.json) enables the console reporter and the collector's reporter. The collector uploads results.
+This example:
 
-See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
+- Splits whole files across two jobs with `bktest run` and the custom runner. `bktest` doesn't read Mocha results, so it can't retry or mute tests.
+- Uploads results with the collector's reporter. [reporter-config.json](reporter-config.json) enables both the console and collector reporters.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -36,8 +38,10 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`. Set `test-file-pattern` to match your test files and point `test-cmd` to your reporter config.
-- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run Mocha from so reported file locations are relative to the repository root. Remove it if you run from the root.
+- **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`. Point `test-cmd` to your reporter config.
+- **Without mise:** remove the mise plugin and install Node.js on the agent.
+- **Test files:** set `test-file-pattern` to match only your Mocha tests.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

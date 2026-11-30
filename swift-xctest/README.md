@@ -1,14 +1,16 @@
 # SwiftPM XCTest
 
-Run a Swift package's XCTest tests on Linux and send results to Test Engine without bktest.
+Run a Swift package's XCTest tests on Linux and send results to Test Engine without `bktest`.
 
 ## How it works
 
-- `swift test --disable-swift-testing` runs only XCTest. Add `BuildkiteTestCollector` to your test target as in [Package.swift](Package.swift).
-- The Swift test collector 0.6.0 uploads results directly. The [XCUITest example](../swift-xcuitest/README.md) uses the 2.0 beta to send results through the OpenTelemetry relay instead.
-- The Tests Buildkite plugin supplies the upload token without installing bktest. `test-runner: custom` is there only because the plugin requires a runner.
+This example:
 
-See the [example notes](../docs/example-notes.md) for upload methods and OIDC token lifetime.
+- Runs only XCTest with `swift test --disable-swift-testing`. Add `BuildkiteTestCollector` to your test target as in [Package.swift](Package.swift).
+- Uploads results directly with the Swift test collector. The [XCUITest example](../swift-xcuitest/README.md) uses the 2.0 beta collector to send results through the OpenTelemetry relay instead.
+- Uses the Tests Buildkite plugin for the upload token without installing `bktest`. The plugin still requires `test-runner`.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 

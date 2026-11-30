@@ -4,10 +4,12 @@ Send RSpec results and Active Record spans to Test Engine with the Ruby test col
 
 ## How it works
 
-- `bktest run` runs RSpec in one job. On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb).
-- The collector sends results through the relay. The [widget spec](spec/widget_spec.rb) adds `Widget.create!`, `Widget#save!`, and `Widget query` spans.
+This example:
 
-See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.
+- Runs RSpec in one job with `bktest run`.
+- Sends results and spans through the relay. On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb). See the [widget spec](spec/widget_spec.rb) for sample spans.
+
+See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
 
@@ -36,8 +38,10 @@ Copy this step into your pipeline:
 ### What to change
 
 - **Directory:** change `cd rspec-otel` and the mise plugin's `dir` to the directory with your `Gemfile`.
-- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the directory you run RSpec from, relative to the repository root, or remove it if you run from the root.
-- **Results:** set `result-path` if you want bktest to write RSpec's JSON report to a different path.
+- **Without mise:** remove the mise plugin and install Ruby on the agent.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Results:** change `result-path` to write the RSpec JSON report to a different path.
+- **Upload method:** keep `upload-results: false` to avoid uploading results twice.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

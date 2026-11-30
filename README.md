@@ -10,20 +10,21 @@ Split tests and collect results with [Buildkite Test Engine](https://buildkite.c
 
 | Runner | Start here | Test collector | OpenTelemetry | More |
 | --- | --- | --- | --- | --- |
-| RSpec | [Quick start](rspec/) | [Ruby](rspec-collector/) | [RSpec OpenTelemetry](rspec-otel/) | [Pool](rspec-collector/#test-scheduler-pool) |
-| Minitest | [Minitest](minitest/) | [Ruby](minitest/) | — | — |
-| Cucumber | [Quick start](cucumber/) | [Ruby](cucumber-collector/) | — | — |
-| Jest | [Quick start](jest/) | [JavaScript](jest-collector/) | [Jest OpenTelemetry](jest-otel/) | [Pool](jest-collector/#test-scheduler-pool) |
-| Playwright | [Quick start](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright-collector/#test-scheduler-pool) |
-| Cypress | [Cypress](cypress/) | [JavaScript](cypress/) | — | — |
-| Mocha | [Mocha](mocha/) | [JavaScript](mocha/) | — | — |
-| Vitest | [Quick start](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | — |
-| pytest | [Quick start](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
-| XCTest / XCUITest | [SwiftPM](swift-xctest/) | [Swift](swift-xctest/) | [Xcode UI tests](swift-xcuitest/) | — |
-| Android JVM / JUnit | [Android](android/) | [Android](android/) | — | — |
-| Kotlin and Java / JUnit | [Gradle JVM](gradle-jvm/) | [Gradle](gradle-jvm/) | — | — |
-| Go test | [Quick start](go/) | — | — | — |
-| Rust / nextest | [Quick start](rust/) | — | — | — |
+| RSpec | [RSpec](rspec/) | [Ruby](rspec-collector/) | [RSpec OpenTelemetry](rspec-otel/) | [Pool](rspec-collector/#test-scheduler-pool) |
+| Minitest | [Minitest](minitest/) | Ruby | — | — |
+| Cucumber | [Cucumber](cucumber/) | [Ruby](cucumber-collector/) | — | — |
+| Jest | [Jest](jest/) | [JavaScript](jest-collector/) | [Jest OpenTelemetry](jest-otel/) | [Pool](jest-collector/#test-scheduler-pool) |
+| Playwright | [Playwright](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright-collector/#test-scheduler-pool) |
+| Cypress | [Cypress](cypress/) | JavaScript | — | — |
+| Mocha | [Mocha](mocha/) | JavaScript | — | — |
+| Vitest | [Vitest](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | — |
+| pytest | [pytest](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
+| XCTest | [SwiftPM XCTest](swift-xctest/) | Swift | — | — |
+| XCUITest | [XCUITest](swift-xcuitest/) | Swift | Included | — |
+| Android JVM / JUnit | [Android](android/) | Android unit test collector plugin | — | — |
+| Kotlin and Java / JUnit | [Gradle JVM](gradle-jvm/) | Android unit test collector plugin | — | — |
+| Go test | [Go test](go/) | — | — | — |
+| Rust / nextest | [nextest](rust/) | — | — | — |
 
 ## How it works
 
@@ -36,7 +37,7 @@ Split tests and collect results with [Buildkite Test Engine](https://buildkite.c
 
 Open its README, copy the pipeline step, and follow **What to change**.
 
-**Maintainers:** See the [maintainer guide](.buildkite/README.md) for release testing and verification.
+**Maintainers:** See the [maintainer guide](.buildkite/README.md) to test releases or [add an example](.buildkite/README.md#add-an-example).
 
 The [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) runs [failures.yml](.buildkite/failures.yml) to show retries and flaky test detection.
 
