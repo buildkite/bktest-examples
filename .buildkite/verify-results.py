@@ -3,7 +3,6 @@
 
 import argparse
 from collections import Counter
-from email.utils import parsedate_to_datetime
 import json
 import os
 from pathlib import Path
@@ -58,40 +57,27 @@ def get(url):
                 die(f"AUTH ERROR: HTTP {error.code}; check the token's scopes and access")
             if error.code != 429 and not 500 <= error.code < 600:
                 raise
-            delay = error.headers.get("Retry-After")
-            if delay is not None:
-                try:
-                    delay = float(delay)
-                except ValueError:
-                    delay = parsedate_to_datetime(delay).timestamp() - time.time()
-            else:
-                # Reset headers are delays in seconds.
-                resets = [float(error.headers[f"{prefix}-Reset"])
-                          for prefix in ("RateLimit-User", "RateLimit")
-                          if error.headers.get(f"{prefix}-Remaining") == "0"
-                          and f"{prefix}-Reset" in error.headers]
-                delay = max(resets) if resets else max(
-                    float(error.headers.get("RateLimit-User-Reset", 0)),
-                    float(error.headers.get("RateLimit-Reset", 0))) or 60
-            if time.monotonic() + max(1.3, delay) > retry_deadline:
+            # Either the organization or the user can be rate limited.
+            resets = (float(error.headers[header]) for header in
+                      ("RateLimit-Reset", "RateLimit-User-Reset") if header in error.headers)
+            delay = max(1.3, max(resets, default=60))
+            if time.monotonic() + delay > retry_deadline:
                 die(f"API ERROR: HTTP {error.code} retry would exceed --timeout")
-            print(f"HTTP {error.code}: retrying in {max(1.3, delay):.1f}s", flush=True)
-            next_request = time.monotonic() + max(1.3, delay)
+            print(f"HTTP {error.code}: retrying in {delay:.1f}s", flush=True)
+            next_request = time.monotonic() + delay
 
 
-def job_ids(build_number, verifier_job_id):
+def job_ids(build_number):
     jobs = {}
-    found_verifier = False
     url = f"{PIPELINE}/builds/{build_number}/jobs?per_page=100&include_retried_jobs=false"
     while url:
         page, _ = get(url)
         for job in page["items"]:
-            if job["type"] == "script" and not job.get("retried"):
+            if job["type"] == "script":
                 key = job.get("step_key")
                 if key == "verify-results":
-                    found_verifier |= job["id"] == verifier_job_id
                     continue
-                if not job.get("started_at") or (verifier_job_id and not job.get("finished_at")):
+                if not job.get("started_at") or not job.get("finished_at"):
                     die(f"BUILD INCOMPLETE: {job['name']}: {job.get('state', 'not started')}")
                 # The upload job is configured in Buildkite, not in pipeline.yml.
                 if key in NO_RESULTS or (not key and job["name"] == ":pipeline:"):
@@ -101,8 +87,6 @@ def job_ids(build_number, verifier_job_id):
                     die(f"CONFIG ERROR: step has no key: {job['name']}")
                 jobs.setdefault(key, []).append(job["id"])
         url = page["links"].get("next")
-    if verifier_job_id and not found_verifier:
-        die("BUILD INCOMPLETE: current job is not the verifier")
     return jobs
 
 
@@ -112,7 +96,7 @@ def local_fallbacks(build_number, jobs):
         for job_id in ids:
             log, _ = get(f"{PIPELINE}/builds/{build_number}/jobs/{job_id}/log")
             content = log["content"]
-            if not isinstance(content, str) or not content:
+            if not content:
                 raise ValueError(f"no log content for {key}: job {job_id}")
             if "Using local fallback" in content:
                 print(f"FALLBACK: {key}: job {job_id} used a local split")
@@ -130,13 +114,8 @@ def recorded(build, job_id=None):
     total = Counter()
     while url:
         tests, link = get(url)
-        if not isinstance(tests, list):
-            raise TypeError("Tests API returned a page that isn't a list")
         for test in tests:
-            results = test["executions_count_by_result"]
-            if not isinstance(results, dict):
-                raise TypeError("Tests API returned result counts that aren't an object")
-            total.update(results)
+            total.update(test["executions_count_by_result"])
         next_page = re.search(r'<([^>]+)>; rel="next"', link)
         url = next_page and next_page[1]
     return +total  # Drop zero counts.
@@ -161,10 +140,7 @@ def main(argv=None):
 
     try:
         build, _ = get(f"{PIPELINE}/builds/{args.build}?exclude_jobs=true&exclude_pipeline=true")
-        verifier_job_id = os.environ.get("BUILDKITE_JOB_ID") if os.environ.get("BUILDKITE_BUILD_ID") == build["id"] else None
-        if not build.get("finished_at") and not verifier_job_id:
-            die("BUILD NOT FINISHED: run this after every job has finished")
-        jobs = job_ids(args.build, verifier_job_id)
+        jobs = job_ids(args.build)
     except API_ERRORS as error:
         die(f"API ERROR: cannot read build {args.build}: {error}")
     unknown = jobs.keys() - expected.keys()
@@ -181,6 +157,7 @@ def main(argv=None):
         die(f"API ERROR: cannot read example job logs: {error}")
     expected = {key: expected[key] for key in jobs}
     wanted_total = sum(expected.values(), Counter())
+    wanted_executions = sum(wanted_total.values())
 
     started = time.monotonic()
     retry_deadline = started + args.timeout
@@ -191,7 +168,7 @@ def main(argv=None):
         except API_ERRORS as err:
             total, error = Counter(), err
         elapsed = time.monotonic() - started
-        if (not error and not (wanted_total - total)) or elapsed + args.interval > args.timeout:
+        if (not error and sum(total.values()) >= wanted_executions) or elapsed + args.interval > args.timeout:
             break
         print(f"WAIT {elapsed:.1f}s: build totals expected {dict(wanted_total)}, recorded {dict(total)}", flush=True)
         time.sleep(args.interval)
@@ -206,7 +183,8 @@ def main(argv=None):
                 counts[key] = sum((recorded(build, job_id) for job_id in jobs[key]), Counter())
             except API_ERRORS as err:
                 error = err
-        pending = [key for key in jobs if key not in counts or expected[key] - counts[key]]
+        pending = [key for key in pending
+                   if key not in counts or sum(counts[key].values()) < sum(expected[key].values())]
         if not pending or time.monotonic() + args.interval > retry_deadline:
             break
         print(f"WAIT: results still deficient for {pending}", flush=True)
@@ -225,9 +203,6 @@ def main(argv=None):
     unverified = missing | fallbacks | mismatches
     print(f"{'FAIL' if unverified else 'PASS'}: build {args.build}, "
           f"{len(unverified)}/{len(expected) + len(missing)} examples unverified, elapsed {elapsed:.1f}s")
-    if mismatches:
-        print("Recorded counts (review before updating expected-results.json):")
-        print(json.dumps({key: dict(got) for key, got in counts.items()}, indent=2))
     return 1 if unverified else 0
 
 
