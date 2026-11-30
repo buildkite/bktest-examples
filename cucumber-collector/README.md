@@ -40,6 +40,7 @@ Copy this step into your pipeline:
 
 - **Directory:** change `cd cucumber-collector` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
+- **Bundler:** keep `bundle exec` so `bktest` discovers and runs scenarios with your bundle. Remove it if the right `cucumber` is already on `PATH`.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Results:** keep `mkdir -p tmp` aligned with `result-path`. The JSON formatter doesn't create the directory.
 - **Upload method:** keep `upload-results: false` to avoid uploading results twice.
