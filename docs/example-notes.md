@@ -2,6 +2,10 @@
 
 These notes apply to several examples.
 
+## Test suite
+
+Results go to a suite named after your pipeline, which the plugin creates if it doesn't exist. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+
 ## OpenTelemetry
 
 OpenTelemetry support is experimental. Child spans count toward your plan's [trace ingestion limits](https://buildkite.com/pricing/feature-comparison) and can include URLs and database statements, so check what your instrumentation records.

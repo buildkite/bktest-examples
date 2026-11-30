@@ -1,0 +1,55 @@
+# Cucumber test collector
+
+Run Cucumber and send results to Test Engine, with a test collector. See also the [quick start](../cucumber/) setup.
+
+## How it works
+
+This example:
+
+- Splits features across two jobs with `bktest run`.
+- Uploads results through the test collector. Add the gem from [Gemfile](Gemfile) and enable the Cucumber hook in [env.rb](features/support/env.rb).
+
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
+## Pipeline step
+
+Copy this step into your pipeline:
+
+```yaml
+- label: ":cucumber: Cucumber (test collector)"
+  key: cucumber-collector
+  parallelism: 2
+  commands:
+    - cd cucumber-collector
+    - bundle install
+    - mkdir -p tmp
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_LOCATION_PREFIX: cucumber-collector
+  plugins:
+    - tests#v1.3.0:
+        test-runner: cucumber
+        result-path: tmp/cucumber.json
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: cucumber-collector
+```
+
+### What to change
+
+- **Directory:** change `cd cucumber-collector` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Results:** keep `mkdir -p tmp` aligned with `result-path`. The JSON formatter doesn't create the directory.
+- **Command:** if your gems aren't on `PATH`, set `test-cmd` to `bundle exec cucumber --format pretty --format json --out {{resultPath}} {{testExamples}}`.
+- **Upload method:** keep `upload-results: false` to avoid uploading results twice.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
+
+## Run locally
+
+Use Ruby from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
+
+```bash
+bundle install
+bundle exec cucumber
+```

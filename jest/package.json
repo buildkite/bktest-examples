@@ -1,11 +1,6 @@
 {
-  "name": "bktest-examples-jest",
+  "name": "bktest-examples-jest-quick-start",
   "private": true,
-  "scripts": {
-    "test": "jest"
-  },
-  "devDependencies": {
-    "buildkite-test-collector": "1.16.1",
-    "jest": "30.5.2"
-  }
+  "scripts": {"test": "jest"},
+  "devDependencies": {"jest": "30.5.2"}
 }

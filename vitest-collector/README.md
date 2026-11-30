@@ -1,0 +1,55 @@
+# Vitest test collector
+
+Run Vitest and send results to Test Engine, with a test collector. See also the [quick start](../vitest/) and [OpenTelemetry](../vitest-otel/) setups.
+
+## How it works
+
+This example:
+
+- Runs Vitest with `bktest run` in one job. Add `parallelism` to split tests across jobs.
+- Uploads results through the test collector. Keep both the collector and JSON reporters and `includeTaskLocation` in [vitest.config.js](vitest.config.js).
+
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
+## Pipeline step
+
+Copy this step into your pipeline:
+
+```yaml
+- label: ":vitest: Vitest (test collector)"
+  key: vitest-collector
+  commands:
+    - cd vitest-collector
+    - npm ci
+    - bktest run
+  env:
+    BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-collector
+  plugins:
+    - tests#v1.3.0:
+        test-runner: vitest
+        # CLI --reporter replaces configured reporters; keep the collector.
+        test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
+        retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
+        result-path: tmp/vitest-results.json
+        upload-results: false
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: vitest-collector
+```
+
+### What to change
+
+- **Directory:** change `cd vitest-collector` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
+- **Reporters:** keep `test-cmd` and `retry-cmd`. The default commands pass `--reporter` flags, which replace the collector reporter. Match `result-path` to the JSON output.
+- **Upload method:** keep `upload-results: false` to avoid uploading results twice.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
+
+## Run locally
+
+Use Node.js from [mise.toml](mise.toml) and run these commands in this directory. Results don't upload without `BUILDKITE_ANALYTICS_TOKEN`.
+
+```bash
+npm ci
+npm test
+```

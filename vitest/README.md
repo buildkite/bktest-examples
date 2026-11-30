@@ -1,18 +1,46 @@
-# Vitest 5
+# Vitest
 
-Run Vitest 5 with bktest. The JavaScript test collector sends results to Test Engine.
+Run Vitest and send results to Test Engine, without a test collector. See also the [test collector](../vitest-collector/) and [OpenTelemetry](../vitest-otel/) setups.
 
-## Pipeline
+## How it works
 
-Copy the `Vitest` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step). Keep its `test-cmd` and `retry-cmd`: bktest's default commands pass `--reporter` flags, which replace the collector's reporter. Add `parallelism` to split tests across jobs.
+This example:
 
-## Test collector
+- Splits test files across two jobs with `bktest run`.
+- Reads the JSON report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
-Add `buildkite-test-collector` and keep both reporters and `includeTaskLocation` from [vitest.config.js](./vitest.config.js): the collector's reporter uploads results, and the JSON reporter writes the file bktest reads. See [Vitest](https://buildkite.com/docs/pipelines/configure/tests/test-collection/javascript-collectors#configure-the-test-framework-vitest).
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
+
+## Pipeline step
+
+Copy this step into your pipeline:
+
+```yaml
+- label: ":vitest: Vitest"
+  key: vitest
+  parallelism: 2
+  commands:
+    - cd vitest
+    - npm ci
+    - bktest run
+  plugins:
+    - tests#v1.3.0:
+        test-runner: vitest
+        result-path: tmp/vitest-results.json
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: vitest
+```
+
+### What to change
+
+- **Directory:** change `cd vitest` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Results:** change `result-path` to write the Vitest report to a different path.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Node from `mise.toml` in this directory:
+Use Node.js from [mise.toml](mise.toml) and run these commands in this directory. This doesn't upload results.
 
 ```bash
 npm ci

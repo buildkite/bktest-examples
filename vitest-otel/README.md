@@ -1,6 +1,6 @@
 # Vitest OpenTelemetry
 
-Send Vitest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request.
+Send Vitest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../vitest/) and [test collector](../vitest-collector/) setups.
 
 ## How it works
 
@@ -15,7 +15,7 @@ Copy this step into your pipeline:
 
 ```yaml
 - label: ":vitest: Vitest (OpenTelemetry)"
-  key: vitest-otel-relay
+  key: vitest-otel
   commands:
     - cd vitest-otel
     - npm ci

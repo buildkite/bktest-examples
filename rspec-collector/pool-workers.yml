@@ -2,7 +2,7 @@ steps:
   - label: ":rspec: RSpec (Test Scheduler pool)"
     parallelism: 2
     commands:
-      - cd rspec
+      - cd rspec-collector
       - bundle install
       # The persistent runner's collector still uses BUILDKITE_ANALYTICS_TOKEN.
       - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
@@ -17,4 +17,4 @@ steps:
           upload-results: false
           client-version: "${BKTEST_VERSION:-3.7.0}"
       - mise#v1.1.6:
-          dir: rspec
+          dir: rspec-collector

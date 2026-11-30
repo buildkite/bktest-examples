@@ -1,23 +1,51 @@
 # Playwright
 
-Split Playwright tests across parallel jobs with bktest. The JavaScript test collector sends results to Test Engine.
+Run Playwright and send results to Test Engine, without a test collector. See also the [test collector](../playwright-collector/) and [OpenTelemetry](../playwright-otel/) setups.
 
-## Pipeline
+## How it works
 
-Copy the `Playwright` step from [pipeline.yml](../.buildkite/pipeline.yml) and [adapt it](../README.md#adapt-a-step).
+This example:
 
-For Test Scheduler, copy `Plan Playwright pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../README.md#adapt-a-test-scheduler-pool). `bktest pool run` starts a fresh Playwright process for each batch.
+- Splits spec files across two jobs with `bktest run`.
+- Reads the JSON report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads. The JSON reporter is set in [playwright.config.js](playwright.config.js).
 
-## Test collector
+See the [example notes](../docs/example-notes.md) for the test suite, upload methods, and OIDC token lifetime.
 
-Add `buildkite-test-collector` and keep both reporters from [playwright.config.js](./playwright.config.js): the collector's reporter uploads results, and the JSON reporter writes the file bktest reads. See [Playwright](https://buildkite.com/docs/pipelines/configure/tests/test-collection/javascript-collectors#configure-the-test-framework-playwright).
+## Pipeline step
+
+Copy this step into your pipeline:
+
+```yaml
+- label: ":playwright: Playwright"
+  key: playwright
+  parallelism: 2
+  commands:
+    - cd playwright
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - bktest run
+  plugins:
+    - tests#v1.3.0:
+        test-runner: playwright
+        result-path: tmp/playwright-results.json
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: playwright
+```
+
+### What to change
+
+- **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Results:** match `result-path` to the JSON reporter's output file.
+- **Browser dependencies:** `--with-deps` installs OS packages and requires root. Omit it on agents that already have those packages.
+- **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
 
-Use Node from `mise.toml` in this directory:
+Use Node.js from [mise.toml](mise.toml) and run these commands in this directory. This doesn't upload results.
 
 ```bash
 npm ci
-npx playwright install --with-deps chromium
+npx playwright install chromium
 npm test
 ```

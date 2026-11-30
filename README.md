@@ -2,50 +2,48 @@
 
 [![Build status](https://badge.buildkite.com/a8ccba369ce3e20a00a424e4989224fc5f45f0a4fc00db39e6.svg?branch=main)](https://buildkite.com/buildkite/bktest-examples)
 
-Examples of collecting test results and splitting tests with [Test Engine](https://buildkite.com/docs/test-engine) and the [Test Engine Client (bktest)](https://buildkite.com/docs/pipelines/configure/tests/bktec/installing-and-using-the-client). Every example runs in the [public pipeline](https://buildkite.com/buildkite/bktest-examples), and its steps are in [pipeline.yml](./.buildkite/pipeline.yml).
+Split tests and collect results with [Buildkite Test Engine](https://buildkite.com/docs/test-engine).
+
+👉 [See the examples in action](https://buildkite.com/buildkite/bktest-examples) or browse [the pipeline steps](.buildkite/pipeline.yml).
 
 ## Choose an example
 
-| Runner | Example | What it shows |
-| --- | --- | --- |
-| RSpec | [Test collector](./rspec/README.md) · [OpenTelemetry](./rspec-otel/README.md) | Parallel jobs and `pool run` with a persistent runner; collector-configured OpenTelemetry with Active Record spans |
-| Minitest | [Test collector](./ruby-minitest/README.md) | Custom runner that splits test files |
-| Cucumber | [Test collector](./cucumber/README.md) | Parallel jobs |
-| Jest | [Test collector](./jest/README.md) · [OpenTelemetry](./jest-otel/README.md) | Parallel jobs, retries, and `pool run` with a fresh process per batch; fetch spans |
-| Playwright | [Test collector](./playwright/README.md) · [OpenTelemetry](./playwright-otel/README.md) | Parallel jobs and `pool run` with a fresh process per batch; step, action, and assertion spans |
-| Cypress | [Test collector](./cypress/README.md) | Parallel jobs in the Cypress Docker image |
-| Mocha | [Test collector](./mocha/README.md) | Custom runner that splits test files |
-| Vitest | [Test collector](./vitest/README.md) · [OpenTelemetry](./vitest-otel/README.md) | bktest with the collector's reporters; fetch spans |
-| pytest | [Test collector](./pytest/README.md) · [OpenTelemetry](./pytest-otel/README.md) · [Tag filters](./pytest-tag-filters/README.md) | xdist, both `pool run` modes, and tag filters; collector-configured OpenTelemetry with SQLite spans |
-| XCTest / XCUITest | [SwiftPM test collector](./swift-xctest/README.md) · [Xcode OpenTelemetry](./swift-xcuitest/README.md) | SwiftPM on Linux without bktest; build once and split classes across Macs |
-| Android JVM / JUnit | [Test collector](./android/README.md) | Gradle class discovery and a custom runner |
-| Kotlin and Java / JUnit, Kotest | [Test collector](./gradle-jvm/README.md) | Kotlin DSL and Groovy DSL builds, Gradle class discovery, and a custom runner |
-| Go test | [bktest upload](./go/README.md) | Parallel jobs with gotestsum |
-| Rust / nextest | [bktest upload](./rust/README.md) | Custom runner that splits test binaries and tags JUnit selectors |
+| Runner | Start here | Test collector | OpenTelemetry | More |
+| --- | --- | --- | --- | --- |
+| RSpec | [Quick start](rspec/) | [Ruby](rspec-collector/) | [RSpec OpenTelemetry](rspec-otel/) | [Pool](rspec-collector/#test-scheduler-pool) |
+| Minitest | [Minitest](minitest/) | [Ruby](minitest/) | — | — |
+| Cucumber | [Quick start](cucumber/) | [Ruby](cucumber-collector/) | — | — |
+| Jest | [Quick start](jest/) | [JavaScript](jest-collector/) | [Jest OpenTelemetry](jest-otel/) | [Pool](jest-collector/#test-scheduler-pool) |
+| Playwright | [Quick start](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright-collector/#test-scheduler-pool) |
+| Cypress | [Cypress](cypress/) | [JavaScript](cypress/) | — | — |
+| Mocha | [Mocha](mocha/) | [JavaScript](mocha/) | — | — |
+| Vitest | [Quick start](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | — |
+| pytest | [Quick start](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
+| XCTest / XCUITest | [SwiftPM](swift-xctest/) | [Swift](swift-xctest/) | [Xcode UI tests](swift-xcuitest/) | — |
+| Android JVM / JUnit | [Android](android/) | [Android](android/) | — | — |
+| Kotlin and Java / JUnit | [Gradle JVM](gradle-jvm/) | [Gradle](gradle-jvm/) | — | — |
+| Go test | [Quick start](go/) | — | — | — |
+| Rust / nextest | [Quick start](rust/) | — | — | — |
 
-## Adapt a step
+## How it works
 
-Copy the example's step from [pipeline.yml](./.buildkite/pipeline.yml), then:
+- The Tests Buildkite plugin installs `bktest`, requests an OIDC token, and creates the test suite if it doesn't exist.
+- `bktest` splits tests across jobs and can retry failures.
+- Either `bktest` or a test collector uploads the results. Use [one upload method](docs/example-notes.md#one-upload-method) per test run.
+- [Test Scheduler pools](docs/test-scheduler-pools.md) hand out tests in batches while jobs run.
 
-1. Results go to the suite named after your pipeline. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
-1. Match `cd`, the mise plugin's `dir`, and repository-relative paths to your layout. Change or remove `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to match your layout, and don't set it for pytest.
-1. Use `oidc-lifetime` if your organization has a lower [OIDC token lifetime limit](./docs/example-notes.md#oidc-token-lifetime).
+## Use an example
 
-> [!IMPORTANT]
-> Use one result upload method per test run. When a test collector uploads results, keep `upload-results: false` to avoid duplicate test executions. The Go and Rust examples use bktest's built-in upload instead.
+Open its README, copy the pipeline step, and follow **What to change**.
 
-### Adapt a Test Scheduler pool
+**Maintainers:** See the [maintainer guide](.buildkite/README.md) for release testing and verification.
 
-Copy the planning step and its worker template, then [adapt both](#adapt-a-step). Set `suite-slug` in the planner only; keep `$BUILDKITE_TEST_ENGINE_SUITE_SLUG` in the template so it inherits the planner's suite at upload.
+The [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) runs [failures.yml](.buildkite/failures.yml) to show retries and flaky test detection.
 
-Use the same bktest version (3.7.0 or later) for both. In your pipeline, replace `${BKTEST_VERSION:-3.7.0}` in both the planner and the template with the same literal version, such as `"3.7.0"`. The template already defaults to `3.7.0` without `BKTEST_VERSION`; this repository uses that variable to test other releases across the whole pipeline.
+## Security
 
-Keep the planner's `--pipeline-upload` path relative to its working directory, and match discovery settings such as the test file pattern and location prefix in both jobs. Keep both the pool ID and the fallback flag in the template so workers can still run when planning falls back to a local split. Remove `--pool-lease-max-attempts 2` from the planner: the examples set a low cap to demonstrate multiple leases on tiny suites, but your pool can use the server default.
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-Keep `unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planner and workers. Scheduler requests need a token with job identity claims, which bktest requests but the plugin doesn't.
+## License
 
-Keep the `BUILDKITE_ANALYTICS_TOKEN` unset in the fresh-process workers too. This lets bktest pass its own OIDC upload token to the collector instead of reusing the plugin's token.
-
-## Failure demo
-
-The [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) runs [failures.yml](./.buildkite/failures.yml). Its builds fail on purpose: the RSpec fixtures demonstrate bktest retries and Test Engine flaky detection.
+[MIT](LICENSE).

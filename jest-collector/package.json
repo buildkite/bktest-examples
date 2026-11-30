@@ -1,0 +1,11 @@
+{
+  "name": "bktest-examples-jest",
+  "private": true,
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "buildkite-test-collector": "1.16.1",
+    "jest": "30.5.2"
+  }
+}

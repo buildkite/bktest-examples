@@ -1,6 +1,6 @@
 # pytest tag filters
 
-Run only pytest tests with an execution tag, such as `component:frontend`.
+Run only pytest tests with an execution tag, such as `component:frontend`. See the [pytest collector setup](../pytest-collector/) for unfiltered runs.
 
 ## How it works
 

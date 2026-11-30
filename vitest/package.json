@@ -1,12 +1,7 @@
 {
-  "name": "bktest-examples-vitest",
+  "name": "bktest-examples-vitest-quick-start",
   "private": true,
   "type": "module",
-  "scripts": {
-    "test": "vitest run"
-  },
-  "devDependencies": {
-    "buildkite-test-collector": "1.16.1",
-    "vitest": "5.1.2"
-  }
+  "scripts": {"test": "vitest run"},
+  "devDependencies": {"vitest": "5.1.2"}
 }

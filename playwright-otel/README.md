@@ -1,10 +1,10 @@
 # Playwright OpenTelemetry
 
-Send Playwright results to Test Engine as OpenTelemetry spans, including spans for steps, actions, and assertions.
+Send Playwright results to Test Engine as OpenTelemetry spans, including spans for steps, actions, and assertions. See also the [quick start](../playwright/) and [test collector](../playwright-collector/) setups.
 
 ## How it works
 
-- `bktest run` selects specs that match `test-file-pattern`. With the custom runner, bktest doesn't read the results and can't retry or mute tests. To enable retries, start with the [Playwright example](../playwright/) and set `retry-count`.
+- `bktest run` selects specs that match `test-file-pattern`. With the custom runner, bktest doesn't read the results and can't retry or mute tests. To enable retries, start with the [Playwright collector example](../playwright-collector/) and set `retry-count`.
 - The reporter in [playwright.config.js](playwright.config.js) sends spans through the relay. Version 3 of the OpenTelemetry SDK requires Node.js 22.15 or later.
 
 See the [example notes](../docs/example-notes.md) for OpenTelemetry, upload methods, and OIDC token lifetime.

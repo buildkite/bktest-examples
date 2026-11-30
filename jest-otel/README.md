@@ -1,6 +1,6 @@
 # Jest OpenTelemetry
 
-Send Jest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request.
+Send Jest results to Test Engine as OpenTelemetry spans, including a child span for a `fetch` request. See also the [quick start](../jest/) and [test collector](../jest-collector/) setups.
 
 ## How it works
 
@@ -15,7 +15,7 @@ Copy this step into your pipeline:
 
 ```yaml
 - label: ":jest: Jest (OpenTelemetry)"
-  key: jest-otel-relay
+  key: jest-otel
   commands:
     - cd jest-otel
     - npm ci

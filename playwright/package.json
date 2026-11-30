@@ -1,11 +1,6 @@
 {
-  "name": "bktest-examples-playwright",
+  "name": "bktest-examples-playwright-quick-start",
   "private": true,
-  "scripts": {
-    "test": "playwright test"
-  },
-  "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "buildkite-test-collector": "1.16.1"
-  }
+  "scripts": {"test": "playwright test"},
+  "devDependencies": {"@playwright/test": "1.65.1"}
 }
