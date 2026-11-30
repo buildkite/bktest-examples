@@ -1,17 +1,16 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("com.buildkite.test-collector-android.unit-test-collector-plugin") version "0.4.1"
+    id("com.buildkite.test-collector-android.unit-test-collector-plugin")
 }
 
 android {
-    compileSdk = 34
+    compileSdk = 36
     namespace = "com.buildkite.examples"
 
     defaultConfig {
         applicationId = "com.buildkite.examples"
         minSdk = 23
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -19,10 +18,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 }
 
