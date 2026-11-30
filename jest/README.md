@@ -1,6 +1,6 @@
 # Jest
 
-Run Jest and send results to Test Engine, without a test collector. See also the [test collector](../jest-collector/) and [OpenTelemetry](../jest-otel/) setups.
+Split Jest test files across parallel jobs and send results to Test Engine without a test collector. If you already use a test collector, use the [test collector setup](../jest-collector/) instead. See also the [OpenTelemetry setup](../jest-otel/).
 
 ## How it works
 
@@ -34,10 +34,10 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Jest tests.
-- **Results:** change `result-path` to write the Jest report to a different path.
+- **Results:** change `result-path` to write the Jest report to a different path. Jest doesn't create the directory, so use one that exists or run `mkdir -p` first.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

@@ -1,6 +1,6 @@
 # Playwright
 
-Run Playwright and send results to Test Engine, without a test collector. See also the [test collector](../playwright-collector/) and [OpenTelemetry](../playwright-otel/) setups.
+Split Playwright specs across parallel jobs and send results to Test Engine without a test collector. If you already use a test collector, use the [test collector setup](../playwright-collector/) instead. See also the [OpenTelemetry setup](../playwright-otel/).
 
 ## How it works
 
@@ -35,7 +35,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Playwright tests.
 - **Results:** match `result-path` to the JSON reporter's output file.

@@ -7,7 +7,7 @@ Split Minitest files across parallel jobs and send the results to Test Engine wi
 This example:
 
 - Finds test files with `test-file-pattern` and passes each job's files to [Rake](Rakefile) in `TEST_FILES`.
-- Uploads results through the Ruby test collector. Add the gem from [Gemfile](Gemfile) and require [the test helper](test/test_helper.rb) from each test file. The helper starts Minitest with `minitest/autorun` and configures the collector.
+- Uploads results through the Ruby test collector. Add [`buildkite-test_collector`](Gemfile) and require [the test helper](test/test_helper.rb) from each test file. The helper starts Minitest with `minitest/autorun` and configures the collector.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -38,7 +38,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`.
+- **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Test files:** set `test-file-pattern` to match only your Minitest tests. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.

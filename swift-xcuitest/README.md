@@ -7,7 +7,7 @@ Build an Xcode project once, then split its UI test classes across Macs. For Swi
 This example:
 
 - Runs [bin/build](bin/build) to save the test products and class list. `bktest run` assigns classes to two jobs, and [bin/test](bin/test) runs them without rebuilding.
-- Sends results through the relay with Swift test collector 2.0.0-beta.5. Link it into your UI test target and keep the `TEST_RUNNER_` forwarding in `bin/test`. Your Buildkite organization must have OTLP ingestion enabled.
+- Sends results through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry) with Swift test collector 2.0.0-beta.5. Link it into your UI test target and keep the `TEST_RUNNER_` forwarding in `bin/test`. Your Buildkite organization must have OTLP ingestion enabled.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -61,7 +61,7 @@ The shard jobs run after the build. Each downloads and extracts the archive, the
 
 ## Run locally
 
-Use a Mac with Xcode 26.2 and an iPhone 17 simulator. Run these commands in this directory. Local runs don't start the relay or upload results without an upload token.
+Use a Mac with Xcode 26.2 and an iPhone 17 simulator. Run these commands in this directory. Local runs don't start the relay. Without an upload token, they don't upload results.
 
 ```bash
 bin/build

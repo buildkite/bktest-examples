@@ -7,7 +7,7 @@ Send Playwright results to Test Engine as OpenTelemetry spans, including spans f
 This example:
 
 - Selects specs that match `test-file-pattern` with `bktest run`. `bktest` doesn't read this step's results, so it can't retry or mute tests. To enable retries, use the [test collector setup](../playwright-collector/) and set `retry-count`.
-- Sends spans through the relay with the reporter in [playwright.config.js](playwright.config.js). Version 3 of the OpenTelemetry SDK requires Node.js 22.15 or later.
+- Sends spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry). Use Node.js 22.15 or later, install the packages in [package.json](package.json), and keep the reporter in [playwright.config.js](playwright.config.js).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -40,11 +40,11 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd playwright-otel` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd playwright-otel` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Playwright tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
-- **Browser dependencies:** on Linux, `--with-deps` needs root to install OS packages. Omit it if the agent already has them.
+- **Browser dependencies:** `--with-deps` installs OS packages and requires root. Omit it on agents that already have those packages.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally
@@ -53,6 +53,6 @@ Use Node.js from [mise.toml](mise.toml) and run these commands in this directory
 
 ```bash
 npm ci
-npx playwright install --with-deps chromium
+npx playwright install chromium
 npm test
 ```

@@ -7,7 +7,7 @@ Split Mocha test files across parallel jobs and send results to Test Engine with
 This example:
 
 - Splits whole files across two jobs with `bktest run` and the custom runner. `bktest` doesn't read Mocha results, so it can't retry or mute tests.
-- Uploads results with the collector's reporter. [reporter-config.json](reporter-config.json) enables both the console and collector reporters.
+- Uploads results with the collector's reporter. Install the packages in [package.json](package.json). [reporter-config.json](reporter-config.json) enables both the console and collector reporters.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -38,7 +38,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`. Point `test-cmd` to your reporter config.
+- **Directory:** change `cd mocha` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root. Point `test-cmd` to your reporter config.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Mocha tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.

@@ -2,7 +2,7 @@
 
 [![Build status](https://badge.buildkite.com/a8ccba369ce3e20a00a424e4989224fc5f45f0a4fc00db39e6.svg?branch=main)](https://buildkite.com/buildkite/bktest-examples)
 
-Split tests and collect results with [Buildkite Test Engine](https://buildkite.com/docs/test-engine).
+Split tests and collect results with [Buildkite Test Engine](https://buildkite.com/docs/pipelines/configure/tests).
 
 👉 [See the examples in action](https://buildkite.com/buildkite/bktest-examples) or browse [the pipeline steps](.buildkite/pipeline.yml).
 
@@ -35,7 +35,7 @@ Split tests and collect results with [Buildkite Test Engine](https://buildkite.c
 
 ## Use an example
 
-Open its README, copy the pipeline step, and follow **What to change**.
+Open its README, copy the pipeline step, and follow **What to change**. Results go to a suite named after your pipeline by default.
 
 **Maintainers:** See the [maintainer guide](.buildkite/README.md) to test releases or [add an example](.buildkite/README.md#add-an-example).
 

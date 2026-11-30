@@ -1,13 +1,13 @@
 # Vitest test collector
 
-Run Vitest and send results to Test Engine, with a test collector. See also the [quick start](../vitest/) and [OpenTelemetry](../vitest-otel/) setups.
+Run Vitest in one job or split tests across parallel jobs, and send results to Test Engine with the JavaScript test collector. See also the [quick start](../vitest/) and [OpenTelemetry](../vitest-otel/) setups.
 
 ## How it works
 
 This example:
 
 - Runs Vitest with `bktest run` in one job. Add `parallelism` to split tests across jobs.
-- Uploads results through the test collector. Keep both the collector and JSON reporters and `includeTaskLocation` in [vitest.config.js](vitest.config.js).
+- Uploads results through the test collector. Install the packages in [package.json](package.json). Keep the collector reporter, the JSON reporter, and `includeTaskLocation` in [vitest.config.js](vitest.config.js).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -39,7 +39,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd vitest-collector` and the mise plugin's `dir` to the directory with your `package.json`.
+- **Directory:** change `cd vitest-collector` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Vitest tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.

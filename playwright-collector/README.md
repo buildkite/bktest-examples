@@ -1,13 +1,13 @@
 # Playwright test collector
 
-Run Playwright and send results to Test Engine, with a test collector. See also the [quick start](../playwright/) and [OpenTelemetry](../playwright-otel/) setups.
+Split Playwright specs across parallel jobs and send results to Test Engine with the JavaScript test collector. See also the [quick start](../playwright/) and [OpenTelemetry](../playwright-otel/) setups.
 
 ## How it works
 
 This example:
 
 - Splits spec files across two jobs with `bktest run`.
-- Uploads results through the test collector. Keep both reporters in [playwright.config.js](playwright.config.js). The collector uploads results, and the JSON reporter writes the report that `bktest` reads.
+- Uploads results through the test collector. Install the packages in [package.json](package.json). Keep the collector and JSON reporters in [playwright.config.js](playwright.config.js) so `bktest` can also read the results.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
@@ -60,7 +60,7 @@ For Test Scheduler, copy `Plan Playwright pool` and [pool-workers.yml](./pool-wo
 
 ### What to change
 
-- **Directory:** change `cd playwright-collector` and the mise plugin's `dir` to the directory with your `package.json`. Keep `--pipeline-upload` relative to that directory.
+- **Directory:** change `cd playwright-collector` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root. Keep `--pipeline-upload` relative to that directory.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Playwright tests.
 - **Pool worker template:** change the same directory, test file pattern, and location prefix in [pool-workers.yml](pool-workers.yml).

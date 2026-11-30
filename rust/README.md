@@ -43,8 +43,8 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd rust` and the mise plugin's `dir` to your Cargo workspace. Copy both scripts and merge the nextest config into yours.
-- **Without mise:** remove the mise plugin and install Rust and nextest on the agent.
+- **Directory:** change `cd rust` and the mise plugin's `dir` to your Cargo workspace, or remove both at the repository root. Copy both scripts and merge the nextest config into yours.
+- **Without mise:** remove the mise plugin and install Rust and nextest on the agent. Both scripts also need Python 3.8 or later.
 - **Paths:** update `artifact_paths` to the report's path from the checkout root. If you move the report, keep `result-path` in sync with `bin/test`. If you move the selector file, update the redirect and `BUILDKITE_TEST_ENGINE_SELECTOR_FILE` together.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
