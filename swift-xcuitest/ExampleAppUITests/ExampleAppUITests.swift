@@ -1,7 +1,7 @@
 import XCTest
 
 final class LaunchTests: XCTestCase {
-    func testLaunch() {
+    func testShowsTheStatusWhenTheAppOpens() {
         let app = XCUIApplication()
         app.launch()
 
@@ -10,7 +10,7 @@ final class LaunchTests: XCTestCase {
 }
 
 final class StatusTests: XCTestCase {
-    func testStatus() {
+    func testShowsTheAppTitleInTheStatus() {
         let app = XCUIApplication()
         app.launch()
 

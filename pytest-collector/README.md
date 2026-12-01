@@ -7,7 +7,7 @@ Split pytest test files across parallel jobs and send results to Test Engine wit
 This example:
 
 - Splits test files across two jobs with `bktest run`.
-- Uploads results through the test collector. Add [`buildkite-test-collector`](requirements.txt). pytest loads it automatically. In [pytest.ini](pytest.ini), `pythonpath = .` lets pytest import `invoice.py` from this directory.
+- Uploads results through the test collector. Add [`buildkite-test-collector`](requirements.txt). pytest loads it automatically. In [pytest.ini](pytest.ini), `pythonpath = .` lets pytest import `repair_invoice.py` from this directory.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 

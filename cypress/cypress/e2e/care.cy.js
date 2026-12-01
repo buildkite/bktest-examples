@@ -1,9 +1,9 @@
-describe('plant care', () => {
-  describe('watering guide', () => {
-    it('reveals when to water a plant', () => {
+describe('Kite care', () => {
+  describe('cleaning guide', () => {
+    it('reveals how to rinse salt off a kite sail', () => {
       cy.visit('cypress/fixtures/care.html');
-      cy.contains('summary', 'Watering').click();
-      cy.contains('Water when the soil is dry.').should('be.visible');
+      cy.contains('summary', 'Cleaning').click();
+      cy.contains('Rinse salt off the sail with fresh water.').should('be.visible');
     });
   });
 });

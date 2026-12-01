@@ -7,7 +7,7 @@ Send RSpec results and Active Record spans to Test Engine with the Ruby test col
 This example:
 
 - Runs RSpec in one job with `bktest run`.
-- Sends results and spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry). On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb). See the [widget spec](spec/widget_spec.rb) for sample spans.
+- Sends results and spans through the [OpenTelemetry relay](../docs/example-notes.md#opentelemetry). On Ruby 3.3 or later, install the gems from [Gemfile](Gemfile) and enable OpenTelemetry in [spec_helper.rb](spec/spec_helper.rb). See the [flying field spec](spec/flying_field_spec.rb) for sample database spans.
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 

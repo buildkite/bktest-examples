@@ -7,7 +7,7 @@ Split pytest tests with an execution tag, such as `component:frontend`, across p
 This example:
 
 - Discovers individual tests that match the tag filter and splits them across two jobs with `bktest run`.
-- Uses the Python test collector to filter tests and upload results. Install [`buildkite-test-collector`](requirements.txt) and mark tests with `@pytest.mark.execution_tag("component", "frontend")`, as in [test_user.py](tests/test_user.py).
+- Uses the Python test collector to filter tests and upload results. Install [`buildkite-test-collector`](requirements.txt) and mark tests with `@pytest.mark.execution_tag("component", "frontend")`, as in [test_pilot_profile.py](tests/test_pilot_profile.py).
 
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 

@@ -1,8 +1,8 @@
 require "spec_helper"
-require_relative "../cart"
+require_relative "../kite_shop_cart"
 
-RSpec.describe Cart do
-  it "charges shipping on an empty cart" do
-    expect(Cart.total([])).to eq(10)
+RSpec.describe KiteShopCart do
+  it "quotes standard shipping before any kites are added" do
+    expect(KiteShopCart.total([])).to eq(10)
   end
 end
