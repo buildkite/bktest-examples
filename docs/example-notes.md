@@ -4,11 +4,11 @@ These notes apply to several examples. The Tests Buildkite plugin needs `curl`, 
 
 ## mise
 
-If your step uses the mise plugin, put a `mise.toml` in the directory set by `dir`. Use the example's `mise.toml` as a starting point.
+If your step uses the mise plugin, put a `mise.toml` in the directory set by `dir`. Use the example's `mise.toml` as a starting point. At the repository root, list the plugin without options: `- mise#v1.1.6`.
 
 ## Test suite
 
-By default, results go to a suite named after your pipeline, which the plugin tries to create if it doesn't exist. The plugin also sets `BUILDKITE_ANALYTICS_TOKEN` for that suite, so test collectors upload there too. To use another suite, such as one your collector already uploads to, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+By default, results go to a suite named after your pipeline, which the plugin tries to create if it doesn't exist. The plugin also sets `BUILDKITE_ANALYTICS_TOKEN` for that suite, so test collectors upload there too. To use another suite, such as one your collector already uploads to, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc) with the `read_suites`, `write_uploads`, `read_test_plan`, and `write_test_plan` scopes.
 
 Check the suite after your first build. If the suite API rejects creation, the plugin shows a warning and continues. Upload errors from `bktest` don't fail the job.
 
