@@ -35,9 +35,9 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
+- **Directory:** change `cd playwright` and the mise plugin's `dir` to the directory with your `package.json`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match only your Playwright tests.
+- **Test files:** set `test-file-pattern` to match only your Playwright tests. By default, `bktest` can also pick up `*.spec.*` and `*.test.*` files from other runners, such as Jest or Vitest tests. A job given only files outside your Playwright config can fail with `No tests found`.
 - **Results:** match `result-path` to the JSON reporter's output file.
 - **Browser dependencies:** `--with-deps` installs OS packages and requires root. Omit it on agents that already have those packages.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

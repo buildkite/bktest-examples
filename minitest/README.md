@@ -38,7 +38,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
+- **Directory:** change `cd minitest` and the mise plugin's `dir` to the directory with your `Gemfile`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Test files:** set `test-file-pattern` to match only your Minitest tests. Keep the `TEST_FILES` handling in your Rake task so each job runs only its assigned files.

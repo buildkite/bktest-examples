@@ -1,6 +1,6 @@
 # Example notes
 
-These notes apply to several examples.
+These notes apply to several examples. The Tests Buildkite plugin needs `curl`, `jq`, and `sha256sum` or `shasum` on the agent.
 
 ## mise
 
@@ -8,7 +8,9 @@ If your step uses the mise plugin, put a `mise.toml` in the directory set by `di
 
 ## Test suite
 
-Results go to a suite named after your pipeline, which the plugin creates if it doesn't exist. To use another suite, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+By default, results go to a suite named after your pipeline, which the plugin tries to create if it doesn't exist. The plugin also sets `BUILDKITE_ANALYTICS_TOKEN` for that suite, so test collectors upload there too. To use another suite, such as one your collector already uploads to, set `suite-slug` and add your pipeline to the suite's [OIDC policy](https://buildkite.com/docs/pipelines/configure/tests/test-collection/oidc).
+
+Check the suite after your first build. If the suite API rejects creation, the plugin shows a warning and continues. Upload errors from `bktest` don't fail the job.
 
 ## OpenTelemetry
 

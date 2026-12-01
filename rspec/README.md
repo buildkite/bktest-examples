@@ -34,7 +34,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd rspec` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
+- **Directory:** change `cd rspec` and the mise plugin's `dir` to the directory with your `Gemfile`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Results:** change `result-path` to write the RSpec JSON report to a different path.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

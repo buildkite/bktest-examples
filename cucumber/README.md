@@ -35,7 +35,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd cucumber` and the mise plugin's `dir` to the directory with your `Gemfile`, or remove both at the repository root.
+- **Directory:** change `cd cucumber` and the mise plugin's `dir` to the directory with your `Gemfile`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Ruby on the agent.
 - **Bundler:** keep `bundle exec` so `bktest` discovers and runs scenarios with your bundle. Remove it if the right `cucumber` is already on `PATH`.
 - **Results:** keep `mkdir -p tmp` aligned with `result-path`. The JSON formatter doesn't create the directory.

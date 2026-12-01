@@ -34,9 +34,9 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd vitest` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
+- **Directory:** change `cd vitest` and the mise plugin's `dir` to the directory with your `package.json`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match only your Vitest tests.
+- **Test files:** set `test-file-pattern` to match only your Vitest tests. By default, `bktest` can also pick up `*.spec.*` and `*.test.*` files from other runners, such as Jest or Playwright tests. Vitest can run those files, or fail if its config excludes all of them.
 - **Results:** change `result-path` to write the Vitest JSON report to a different path. `bktest` passes it to Vitest as `--outputFile`.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
