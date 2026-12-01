@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo 'Installing mise'
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v mise >/dev/null; then
+  time curl -fsSL https://mise.run | sh
+fi
+
+# Use each example's pinned tools in non-interactive login shells, too.
+path_line='export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"'
+if ! grep -Fqx "$path_line" "$HOME/.bash_profile" 2>/dev/null; then
+  printf '\n%s\n' "$path_line" >> "$HOME/.bash_profile"
+fi
+
+# Swift and Android use large, example-specific SDKs; install them on demand.
+echo 'Installing pinned example toolchains'
+time for config in */mise.toml; do
+  MISE_DOWNLOAD_CACHE=false mise -C "${config%/*}" install --yes
+done
+
+echo 'Installing RSpec, Jest, pytest, and Playwright dependencies'
+time mise -C rspec exec -- env BUNDLE_FROZEN=true bundle install
+time mise -C jest exec -- npm ci --prefer-offline --no-audit
+time mise -C pytest exec -- uv venv --allow-existing --python "$(mise -C pytest which python)" .venv
+time mise -C pytest exec -- uv pip install --python .venv/bin/python -r requirements.txt
+time mise -C playwright exec -- npm ci --prefer-offline --no-audit
+time mise -C playwright exec -- npx --no-install playwright install chromium --only-shell
