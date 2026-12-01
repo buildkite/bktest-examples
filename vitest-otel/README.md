@@ -41,9 +41,9 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd vitest-otel` and the mise plugin's `dir` to the directory with your `package.json`, or remove both at the repository root.
+- **Directory:** change `cd vitest-otel` and the mise plugin's `dir` to the directory with your `package.json`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
-- **Test files:** set `test-file-pattern` to match only your Vitest tests.
+- **Test files:** set `test-file-pattern` to match only your Vitest tests. By default, `bktest` can also pick up `*.spec.*` and `*.test.*` files from other runners, such as Jest or Playwright tests. Vitest can run those files, or fail if its config excludes all of them.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.
 - **Reporters:** keep `test-cmd` and `retry-cmd`. The default commands pass `--reporter` flags, which replace the collector reporter.
 - **Results:** to move the JSON report, change `result-path` in the step and `outputFile` in [vitest.config.js](vitest.config.js) for local runs.

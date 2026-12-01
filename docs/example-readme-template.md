@@ -26,7 +26,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** <Which paths to change or remove at the repository root.>
+- **Directory:** <Which paths to change. With mise at the repository root, say to remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.>
 - **Without mise:** remove the mise plugin and install <runtime> on the agent.
 - **Test files:** set `test-file-pattern` to match only your <runner> tests.
 - **Location prefix:** set `BUILDKITE_ANALYTICS_LOCATION_PREFIX` to the test working directory relative to the repository root, or omit it at the root.

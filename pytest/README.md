@@ -9,6 +9,8 @@ This example:
 - Splits test files across two jobs with `bktest run`.
 - Reads the JUnit XML report and uploads its results with `bktest`. The Tests Buildkite plugin enables uploads.
 
+`bktest` runs the `pytest` on your `PATH`, so activate your virtual environment before `bktest run`. Plain `pytest` doesn't add the current directory to the import path the way `python -m pytest` does, so [pytest.ini](pytest.ini) sets `pythonpath = .`.
+
 See the [example notes](../docs/example-notes.md) for shared settings and limits.
 
 ## Pipeline step
@@ -34,9 +36,9 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`, or remove both at the repository root.
+- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Python on the agent.
-- **Test files:** set `test-file-pattern` to match only your pytest tests. This keeps `bktest` from collecting tests in virtual environments.
+- **Test files:** limit `test-file-pattern` to your test directory so `bktest` doesn't pick up tests in virtual environments. The example's `tests/**/test_*.py` misses `*_test.py` files, which `bktest` matches by default.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 
 ## Run locally

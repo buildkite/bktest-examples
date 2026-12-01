@@ -13,7 +13,7 @@ Customers copy config, not tests. Keep steps, collector config, and manifests mi
 - Keep release overrides, verification, and debug output in `.buildkite/`.
 - Every example uploads to the shared `bktest-examples` suite, where tests with the same scope and name merge. Give each test a name no other example uses.
 - Keep the pipeline green: no `soft_fail`, random tests, or tests that fail every attempt. Tests that should stay failed belong in `.buildkite/failures.yml`.
-- After changing an example, the Test Engine Client, or a collector, create an API or UI build with `VERIFY_RESULTS=true` and read **Verify Test Engine results**. Change `.buildkite/expected-results.json` only for intended changes. See the [maintainer guide](.buildkite/README.md).
+- After changing an example, the Test Engine Client, or a collector, create an API or UI build with `VERIFY_RESULTS=true` and read **Verify Test Engine results**. For Test Engine Client releases, also run the failure demo without `VERIFY_RESULTS`. Change `.buildkite/expected-results.json` only for intended changes. See the [maintainer guide](.buildkite/README.md).
 
 ## Voice
 

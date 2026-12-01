@@ -36,7 +36,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd pytest-tag-filters` and the mise plugin's `dir` to the directory with your `requirements.txt`, or remove both at the repository root.
+- **Directory:** change `cd pytest-tag-filters` and the mise plugin's `dir` to the directory with your `requirements.txt`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Python on the agent.
 - **Test files:** set `test-file-pattern` to match only your pytest tests.
 - **Tag filter:** set `tag-filters` to one `key:value` pair. If `bktest` falls back to a local split, it runs all tests in the matched files. Tag filters don't work with Test Scheduler pools.

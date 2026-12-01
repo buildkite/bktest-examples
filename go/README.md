@@ -37,7 +37,7 @@ Copy this step into your pipeline:
 
 ### What to change
 
-- **Directory:** change `cd go` and the mise plugin's `dir` to the directory with your `go.mod`, or remove both at the repository root.
+- **Directory:** change `cd go` and the mise plugin's `dir` to the directory with your `go.mod`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
 - **Without mise:** remove the mise plugin and install Go and gotestsum on the agent.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.
 

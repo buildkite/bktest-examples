@@ -2,13 +2,27 @@
 
 ## Test a Test Engine Client release
 
-Create a build in the [examples pipeline](https://buildkite.com/buildkite/bktest-examples) using the Buildkite API or UI. Set `BKTEST_VERSION` to the release version and `VERIFY_RESULTS=true`. The pool examples require version 3.7.0 or later.
+Create a build in the [examples pipeline](https://buildkite.com/buildkite/bktest-examples) using the Buildkite API or UI. Build `main` at `HEAD`, or select the branch and commit under test. Set `BKTEST_VERSION` to the release version, such as `3.7.0`, and set `VERIFY_RESULTS=true`. The pool examples require version 3.7.0 or later.
 
-Also create a build in the [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) with the same `BKTEST_VERSION`. Expect it to fail: Repairs fails on every attempt, Forecast passes on retry, and Flight test fails on odd build numbers.
+Also build the same branch and commit in the [failure demo pipeline](https://buildkite.com/buildkite/bktest-examples-failures) with the same `BKTEST_VERSION`. Don't set `VERIFY_RESULTS` for this build. Repairs fails on every attempt, Forecast passes on retry, and Flight test fails on odd build numbers and passes on even ones. Setup, authentication, and upload errors aren't intended failures.
 
 ## Test a test collector release
 
-Update the collector version in the manifests and lockfiles for every example that uses it. Push the branch, then create an API or UI build for the changed commit with `VERIFY_RESULTS=true`.
+Find every example that uses a collector, including OpenTelemetry variants. From the repository root, run:
+
+```sh
+rg 'buildkite[-_]test[-_]collector|com\.buildkite\.test-collector-android|test-collector-swift' -g Gemfile -g package.json -g requirements.txt -g '*.gradle.kts' -g Package.swift -g project.pbxproj
+```
+
+Update the version in each example that uses the collector you're testing:
+
+- **Ruby:** edit `Gemfile`, then run `bundle lock --update buildkite-test_collector --conservative`.
+- **JavaScript:** run `npm install --save-dev --save-exact --package-lock-only buildkite-test-collector@VERSION` to update `package.json` and `package-lock.json`.
+- **Python:** edit the pin in `requirements.txt`, keeping any extras. There's no lockfile.
+- **Swift:** edit the pin and regenerate `Package.resolved` with `swift package resolve` for SwiftPM or `xcodebuild -resolvePackageDependencies -project SwiftXCUITest.xcodeproj` for XCUITest.
+- **Gradle:** edit the plugin version in the root `build.gradle.kts`. There's no lockfile to update.
+
+Push the branch, then create an API or UI build for the changed commit with `VERIFY_RESULTS=true`.
 
 ## Bump the default client version
 
@@ -29,6 +43,8 @@ Open **Verify Test Engine results** and look for `PASS` with zero examples unver
 The step uses a [Buildkite workload identity](https://buildkite.com/docs/apis/workload-identity-federation/buildkite-agents) scoped to the examples pipeline and suite, with `read_builds`, `read_suites`, and `read_build_logs`.
 
 The verifier requires every command job except **Verify Test Engine results** to have started and finished. It waits for the total number of recorded executions, then compares counts by result type.
+
+The verifier doesn't check versions. To confirm the client version, open **Installing Test Engine Client** in a job log. Each example's manifest or lockfile sets its collector version.
 
 To check a build locally, use Python 3.9 or later and an API token with the same scopes. From the repository root, replace `1349` with the build number:
 
