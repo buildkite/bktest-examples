@@ -18,3 +18,5 @@ Customers copy config, not tests. Keep steps, collector config, and manifests mi
 ## Voice
 
 Write like the Buildkite docs: US English, sentence-case headings, serial commas, active voice, and one idea per sentence. Contractions are fine; avoid "we" and "our". Capitalize product names (Test Engine, Test Engine Client, Tests Buildkite plugin), keep feature names lowercase, and put commands such as `bktest` in code.
+
+Say what the reader does and what happens, not how the tool works inside.
