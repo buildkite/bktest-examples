@@ -1,8 +1,8 @@
 require "spec_helper"
-require_relative "../cart"
+require_relative "../kite_shop_cart"
 
-RSpec.describe Cart do
-  it "sums the prices of the items in the cart" do
-    expect(Cart.subtotal([25, 40])).to eq(65)
+RSpec.describe KiteShopCart do
+  it "adds the prices of the two kites in the cart" do
+    expect(KiteShopCart.subtotal([25, 40])).to eq(65)
   end
 end

@@ -8,6 +8,7 @@ Customers copy config, not tests. Keep steps, collector config, and manifests mi
 - Start from the closest example and follow the [README template](docs/example-readme-template.md). Use the [RSpec README](rspec/README.md) as a model. Use `requirements.txt` for Python and `"private": true` in `package.json`.
 - Put the simplest setup in `<runner>/`. Use built-in upload when `bktest` reads the runner's results, and put the separate test collector setup in `<runner>-collector/`. Use `<runner>-otel/` for OpenTelemetry variants and `<runner>-<feature>/` for other variants. When a test collector is the simplest setup, use `<runner>/` for it.
 - Give each quick start a tiny source file and two small test files. Include a nested scope and a skip where they fit the runner. Say why the skipped test can't run yet.
+- Give each example its own corner of a shared kite world, and name tests for kite-world behavior, not CI.
 - Run steps that use `bktest` through the pinned Tests Buildkite plugin, with `client-version: "${BKTEST_VERSION:-3.7.0}"` so release builds can override the client.
 - Keep release overrides, verification, and debug output in `.buildkite/`.
 - Every example uploads to the shared `bktest-examples` suite, where tests with the same scope and name merge. Give each test a name no other example uses.

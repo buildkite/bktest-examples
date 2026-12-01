@@ -70,7 +70,7 @@ Use JDK 17, Android SDK 36, and the [Gradle 9.9.3 wrapper](gradle/wrapper/gradle
 
 ```bash
 ./gradlew --no-configuration-cache splitTests -PdiscoverTests
-./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.ParcelRouteTest"
+./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.KiteParadeRouteTest"
 ```
 
 ## Limits

@@ -1,12 +1,12 @@
 require "spec_helper"
-require_relative "../cart"
+require_relative "../kite_shop_cart"
 
-RSpec.describe Cart do
-  it "includes shipping in the cart total" do
-    expect(Cart.total([25, 40])).to eq(75)
+RSpec.describe KiteShopCart do
+  it "includes shipping in the kite cart total" do
+    expect(KiteShopCart.total([25, 40])).to eq(75)
   end
 
-  it "excludes shipping from a pickup order" do
-    skip "Store pickup is not implemented"
+  it "includes the oversize surcharge when shipping a giant kite" do
+    skip "The carrier has not published its oversize rates for giant kites"
   end
 end

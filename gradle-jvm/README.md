@@ -67,7 +67,7 @@ Use JDK 17 from [mise.toml](mise.toml) and run these commands in this directory.
 
 ```bash
 ./gradlew --no-configuration-cache splitTests -PdiscoverTests
-./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.jvm.CartTest"
+./gradlew --no-configuration-cache --continue splitTests -PtestClasses="com.buildkite.examples.jvm.KiteKitChecklistTest"
 ```
 
 ## Limits
