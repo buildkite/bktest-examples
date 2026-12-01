@@ -1,6 +1,7 @@
 node_modules/
 tmp/
 bktest
+.amp/portals/*
 
 # pytest
 __pycache__
