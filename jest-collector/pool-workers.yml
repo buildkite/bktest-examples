@@ -1,5 +1,5 @@
 steps:
-  - label: ":jest: Jest (Test Scheduler pool)"
+  - label: ":jest: Jest (test collector, Test Scheduler pool)"
     parallelism: 2
     commands:
       - cd jest-collector

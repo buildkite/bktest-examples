@@ -8,4 +8,4 @@ Keep the planner's `--pipeline-upload` path relative to its working directory, a
 
 Keep `unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planner and workers. Scheduler requests need a token with job identity claims, which bktest requests but the plugin doesn't.
 
-Keep the `BUILDKITE_ANALYTICS_TOKEN` unset in the fresh-process workers too. This lets bktest pass its own OIDC upload token to the collector instead of reusing the plugin's token.
+Keep the `BUILDKITE_ANALYTICS_TOKEN` unset in the fresh-process workers too. This lets bktest use its own OIDC upload token, or pass it to the collector, instead of reusing the plugin's token.

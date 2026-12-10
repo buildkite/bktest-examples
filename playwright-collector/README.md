@@ -39,11 +39,11 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan Playwright pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Playwright process for each batch.
+For Test Scheduler, copy `Plan Playwright pool (test collector)` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Playwright process for each batch.
 
 ```yaml
-- label: ":playwright: Plan Playwright pool"
-  key: playwright-pool-plan
+- label: ":playwright: Plan Playwright pool (test collector)"
+  key: playwright-collector-pool-plan
   commands:
     - cd playwright-collector
     - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
