@@ -32,9 +32,27 @@ Copy this step into your pipeline:
         dir: jest
 ```
 
+### Test Scheduler pool
+
+For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch and uploads its results.
+
+```yaml
+- label: ":jest: Plan Jest pool"
+  key: jest-pool-plan
+  commands:
+    - cd jest
+    - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
+    - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+  plugins:
+    - tests#v1.3.0:
+        test-runner: jest
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+```
+
 ### What to change
 
-- **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
+- **Directory:** change `cd jest` and the mise plugin's `dir` to the directory with your `package.json`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin. Keep `--pipeline-upload` relative to that directory.
+- **Pool worker template:** change the same directory in [pool-workers.yml](pool-workers.yml).
 - **Without mise:** remove the mise plugin and install Node.js on the agent.
 - **Test files:** set `test-file-pattern` to match only your Jest tests. By default, `bktest` can also pick up `*.spec.*` and `*.test.*` files from other runners, such as Playwright or Vitest tests. A job given only files your Jest config excludes fails with `No tests found`.
 - **Results:** change `result-path` to write the Jest report to a different path. Jest doesn't create the directory, so use one that exists or run `mkdir -p` first.

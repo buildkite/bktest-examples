@@ -40,11 +40,11 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch.
+For Test Scheduler, copy `Plan Jest pool (test collector)` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch.
 
 ```yaml
-- label: ":jest: Plan Jest pool"
-  key: jest-pool-plan
+- label: ":jest: Plan Jest pool (test collector)"
+  key: jest-collector-pool-plan
   commands:
     - cd jest-collector
     - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN

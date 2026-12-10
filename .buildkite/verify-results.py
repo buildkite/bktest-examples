@@ -18,15 +18,19 @@ PIPELINE = f"{API}/organizations/buildkite/pipelines/bktest-examples"
 SUITE = f"{API}/analytics/organizations/buildkite/suites/bktest-examples"
 NO_RESULTS = {
     "swift-xcuitest-build", "android-discover", "gradle-jvm-discover",
-    "rspec-pool-plan", "jest-pool-plan", "playwright-pool-plan",
-    "pytest-pool-plan", "pytest-persistent-pool-plan",
+    "rspec-pool-plan", "jest-pool-plan", "jest-collector-pool-plan",
+    "playwright-pool-plan", "playwright-collector-pool-plan",
+    "pytest-pool-plan", "pytest-collector-pool-plan", "pytest-persistent-pool-plan",
 }
 # Workers have no step key so a planner retry can upload the template again.
 POOL_WORKERS = {
     ":rspec: RSpec (Test Scheduler pool)": "rspec-pool-workers",
     ":jest: Jest (Test Scheduler pool)": "jest-pool-workers",
+    ":jest: Jest (test collector, Test Scheduler pool)": "jest-collector-pool-workers",
     ":playwright: Playwright (Test Scheduler pool)": "playwright-pool-workers",
+    ":playwright: Playwright (test collector, Test Scheduler pool)": "playwright-collector-pool-workers",
     ":pytest: pytest (Test Scheduler pool)": "pytest-pool-workers",
+    ":pytest: pytest (test collector, Test Scheduler pool)": "pytest-collector-pool-workers",
     ":pytest: pytest (Test Scheduler pool, persistent runner)": "pytest-persistent-pool-workers",
 }
 API_ERRORS = (OSError, ValueError, KeyError, TypeError)
