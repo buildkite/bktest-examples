@@ -34,9 +34,32 @@ Copy this step into your pipeline:
         dir: pytest
 ```
 
+### Test Scheduler pool
+
+For Test Scheduler, copy `Plan pytest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh pytest process for each batch and uploads its results.
+
+```yaml
+- label: ":pytest: Plan pytest pool"
+  key: pytest-pool-plan
+  commands:
+    - cd pytest
+    # Planning can collect individual tests from files flagged by Test Engine.
+    - pip install -r requirements.txt
+    - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
+    - bktest pool plan --pool-lease-max-attempts 2 --pipeline-upload pool-workers.yml
+  plugins:
+    - tests#v1.3.0:
+        test-runner: pytest
+        test-file-pattern: "tests/**/test_*.py"
+        client-version: "${BKTEST_VERSION:-3.7.0}"
+    - mise#v1.1.6:
+        dir: pytest
+```
+
 ### What to change
 
-- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin.
+- **Directory:** change `cd pytest` and the mise plugin's `dir` to the directory with your `requirements.txt`. If it's at the repository root, remove the `cd` command and the mise plugin's `dir` option, but keep the plugin. Keep `--pipeline-upload` relative to that directory.
+- **Pool worker template:** change the same directory and test file pattern in [pool-workers.yml](pool-workers.yml).
 - **Without mise:** remove the mise plugin and install Python on the agent.
 - **Test files:** limit `test-file-pattern` to your test directory so `bktest` doesn't pick up tests in virtual environments. The example's `tests/**/test_*.py` misses `*_test.py` files, which `bktest` matches by default.
 - **Client version:** set `client-version` to a plain version, such as `"3.7.0"`. This repository uses `BKTEST_VERSION` to test new releases.

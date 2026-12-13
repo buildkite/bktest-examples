@@ -13,12 +13,12 @@ Split tests and collect results with [Buildkite Test Engine](https://buildkite.c
 | RSpec | [RSpec](rspec/) | [Ruby](rspec-collector/) | [RSpec OpenTelemetry](rspec-otel/) | [Pool](rspec-collector/#test-scheduler-pool) |
 | Minitest | [Minitest](minitest/) | Included | — | — |
 | Cucumber | [Cucumber](cucumber/) | [Ruby](cucumber-collector/) | — | — |
-| Jest | [Jest](jest/) | [JavaScript](jest-collector/) | [Jest OpenTelemetry](jest-otel/) | [Pool](jest-collector/#test-scheduler-pool) |
-| Playwright | [Playwright](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright-collector/#test-scheduler-pool) |
+| Jest | [Jest](jest/) | [JavaScript](jest-collector/) | [Jest OpenTelemetry](jest-otel/) | [Pool](jest/#test-scheduler-pool), [collector pool](jest-collector/#test-scheduler-pool) |
+| Playwright | [Playwright](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright/#test-scheduler-pool), [collector pool](playwright-collector/#test-scheduler-pool) |
 | Cypress | [Cypress](cypress/) | Included | — | — |
 | Mocha | [Mocha](mocha/) | Included | — | — |
 | Vitest | [Vitest](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | — |
-| pytest | [pytest](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
+| pytest | [pytest](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pool](pytest/#test-scheduler-pool), [collector pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
 | XCTest | [SwiftPM XCTest](swift-xctest/) | Included | — | — |
 | XCUITest | [XCUITest](swift-xcuitest/) | Included | Included | — |
 | Android JVM / JUnit | [Android](android/) | Included | — | — |

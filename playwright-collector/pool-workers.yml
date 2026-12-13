@@ -1,5 +1,5 @@
 steps:
-  - label: ":playwright: Playwright (Test Scheduler pool)"
+  - label: ":playwright: Playwright (test collector, Test Scheduler pool)"
     parallelism: 2
     commands:
       - cd playwright-collector
