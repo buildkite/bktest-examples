@@ -17,6 +17,8 @@ steps:
       BUILDKITE_TEST_ENGINE_POOL_FALLBACK: "$BUILDKITE_TEST_ENGINE_POOL_FALLBACK"
       # Keep runner logs streaming even without a TTY.
       PYTHONUNBUFFERED: "1"
+      # Temporary: bktest debug logs for validating --runner-count.
+      BUILDKITE_TEST_ENGINE_DEBUG_ENABLED: "true"
     plugins:
       - tests#v1.3.0:
           test-runner: pytest
