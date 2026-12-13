@@ -34,7 +34,7 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch and uploads its results.
+For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch, and `bktest` uploads each batch's results. The Tests Buildkite plugin enables uploads.
 
 ```yaml
 - label: ":jest: Plan Jest pool"

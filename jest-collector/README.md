@@ -40,7 +40,7 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan Jest pool (test collector)` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch.
+For Test Scheduler, copy `Plan Jest pool (test collector)` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch, and the test collector uploads each batch's results. Keep `upload-results: false` in the template so `bktest` doesn't upload them too.
 
 ```yaml
 - label: ":jest: Plan Jest pool (test collector)"
