@@ -40,11 +40,11 @@ Copy this step into your pipeline:
 
 ### Test Scheduler pool
 
-For Test Scheduler, copy `Plan Jest pool (test collector)` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch.
+For Test Scheduler, copy `Plan Jest pool` and [pool-workers.yml](./pool-workers.yml), then [adapt the pair](../docs/test-scheduler-pools.md). `bktest pool run` starts a fresh Jest process for each batch. To have `bktest` upload the results instead, remove `upload-results: false` from the template and the collector reporter from [jest.config.js](jest.config.js). Change both: with only the first change, Test Engine records every result twice, and with only the second, nothing uploads.
 
 ```yaml
-- label: ":jest: Plan Jest pool (test collector)"
-  key: jest-collector-pool-plan
+- label: ":jest: Plan Jest pool"
+  key: jest-pool-plan
   commands:
     - cd jest-collector
     - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
