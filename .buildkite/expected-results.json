@@ -10,6 +10,7 @@
   "vitest": {"passed": 2, "skipped": 1},
   "vitest-collector": {"passed": 2, "skipped": 1},
   "vitest-otel": {"passed": 1},
+  "vitest-pool-workers": {"passed": 2, "skipped": 1},
   "jest": {"passed": 2, "pending": 1},
   "jest-collector": {"passed": 5, "pending": 1},
   "jest-otel": {"passed": 1},

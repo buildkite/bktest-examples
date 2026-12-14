@@ -182,6 +182,20 @@ steps:
           - mise#v1.1.6:
               dir: vitest-collector
 
+      - label: ":vitest: Plan Vitest pool"
+        key: vitest-pool-plan
+        commands:
+          - cd vitest-collector
+          - unset BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
+          - bktest pool plan --pool-lease-max-attempts 1 --pipeline-upload pool-workers.yml
+        env:
+          BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-collector
+        plugins:
+          - tests#v1.3.0:
+              test-runner: vitest
+              upload-results: false
+              client-version: "${BKTEST_VERSION:-3.9.0}"
+
       - label: ":vitest: Vitest (OpenTelemetry)"
         key: vitest-otel
         commands:
