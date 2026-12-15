@@ -17,6 +17,7 @@ API = "https://api.buildkite.com/v2"
 PIPELINE = f"{API}/organizations/buildkite/pipelines/bktest-examples"
 SUITE = f"{API}/analytics/organizations/buildkite/suites/bktest-examples"
 NO_RESULTS = {
+    "bktest-build",
     "swift-xcuitest-build", "android-discover", "gradle-jvm-discover",
     "rspec-pool-plan", "jest-pool-plan", "playwright-pool-plan",
     "pytest-pool-plan", "pytest-persistent-pool-plan", "vitest-pool-plan",
