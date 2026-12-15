@@ -1,0 +1,24 @@
+steps:
+  - label: ":vitest: Vitest (Test Scheduler pool)"
+    parallelism: 2
+    commands:
+      - cd vitest-collector
+      - npm ci
+      - unset BUILDKITE_ANALYTICS_TOKEN BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN
+      - bktest pool run
+    env:
+      BUILDKITE_TEST_ENGINE_POOL_ID: "$BUILDKITE_TEST_ENGINE_POOL_ID"
+      BUILDKITE_TEST_ENGINE_POOL_FALLBACK: "$BUILDKITE_TEST_ENGINE_POOL_FALLBACK"
+      BUILDKITE_ANALYTICS_LOCATION_PREFIX: vitest-collector
+    plugins:
+      - tests#v1.3.0:
+          test-runner: vitest
+          # CLI --reporter replaces configured reporters; keep the collector.
+          test-cmd: "npx vitest run {{testExamples}} --outputFile {{resultPath}}"
+          retry-cmd: "npx vitest run {{testExamples}} --testNamePattern '{{testNamePattern}}' --outputFile {{resultPath}}"
+          result-path: tmp/vitest-results.json
+          suite-slug: "$BUILDKITE_TEST_ENGINE_SUITE_SLUG"
+          upload-results: false
+          client-version: "${BKTEST_VERSION:-3.9.0}"
+      - mise#v1.1.6:
+          dir: vitest-collector

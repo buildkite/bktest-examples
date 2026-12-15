@@ -17,7 +17,7 @@ Split tests and collect results with [Buildkite Test Engine](https://buildkite.c
 | Playwright | [Playwright](playwright/) | [JavaScript](playwright-collector/) | [Playwright OpenTelemetry](playwright-otel/) | [Pool](playwright-collector/#test-scheduler-pool) |
 | Cypress | [Cypress](cypress/) | Included | — | — |
 | Mocha | [Mocha](mocha/) | Included | — | — |
-| Vitest | [Vitest](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | — |
+| Vitest | [Vitest](vitest/) | [JavaScript](vitest-collector/) | [Vitest OpenTelemetry](vitest-otel/) | [Pool](vitest-collector/#test-scheduler-pool) |
 | pytest | [pytest](pytest/) | [Python](pytest-collector/) | [pytest OpenTelemetry](pytest-otel/) | [Pools](pytest-collector/#test-scheduler-pools), [tag filters](pytest-tag-filters/) |
 | XCTest | [SwiftPM XCTest](swift-xctest/) | Included | — | — |
 | XCUITest | [XCUITest](swift-xcuitest/) | Included | Included | — |

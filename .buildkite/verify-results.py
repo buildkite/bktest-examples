@@ -19,13 +19,14 @@ SUITE = f"{API}/analytics/organizations/buildkite/suites/bktest-examples"
 NO_RESULTS = {
     "swift-xcuitest-build", "android-discover", "gradle-jvm-discover",
     "rspec-pool-plan", "jest-pool-plan", "playwright-pool-plan",
-    "pytest-pool-plan", "pytest-persistent-pool-plan",
+    "pytest-pool-plan", "pytest-persistent-pool-plan", "vitest-pool-plan",
 }
 # Workers have no step key so a planner retry can upload the template again.
 POOL_WORKERS = {
     ":rspec: RSpec (Test Scheduler pool)": "rspec-pool-workers",
     ":jest: Jest (Test Scheduler pool)": "jest-pool-workers",
     ":playwright: Playwright (Test Scheduler pool)": "playwright-pool-workers",
+    ":vitest: Vitest (Test Scheduler pool)": "vitest-pool-workers",
     ":pytest: pytest (Test Scheduler pool)": "pytest-pool-workers",
     ":pytest: pytest (Test Scheduler pool, persistent runner)": "pytest-persistent-pool-workers",
 }
