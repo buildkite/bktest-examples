@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+out="$PWD/dist"
+mkdir -p "$out"
+cd "$(mktemp -d)"
+git init --quiet
+git fetch --depth 1 https://github.com/buildkite/bktest "$BKTEST_COMMIT"
+git checkout --quiet FETCH_HEAD
+[[ $(git rev-parse HEAD) == "$BKTEST_COMMIT" ]]
+for target in linux/amd64 darwin/arm64; do
+  bash packaging/cli/build.sh "3.10.0+$BKTEST_COMMIT" "$out" "${target%/*}" "${target#*/}"
+done

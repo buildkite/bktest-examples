@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Use the same build for example steps and dynamically uploaded pool workers.
+if [[ ${BUILDKITE_PIPELINE_SLUG} == bktest-examples && -n ${BUILDKITE_TEST_ENGINE_TEST_RUNNER:-} && ${BUILDKITE_STEP_KEY:-} != swift-xctest ]]; then
+  case "$(uname -sm)" in
+    'Linux x86_64') target=linux_amd64 ;;
+    'Darwin arm64') target=darwin_arm64 ;;
+    *) echo "Unsupported agent: $(uname -sm)" >&2; exit 1 ;;
+  esac
+  dir=$(mktemp -d)
+  artifact="dist/bktest_3.10.0+${BKTEST_COMMIT}_$target"
+  buildkite-agent artifact download "$artifact" "$dir" --step bktest-build
+  mv "$dir/$artifact" "$dir/bktest"
+  chmod +x "$dir/bktest"
+  ln -s bktest "$dir/bktec"
+  export PATH="$dir:$PATH"
+  export BUILDKITE_TEST_ENGINE_CLIENT_PATH="$dir/bktest"
+  version=$(bktest --version)
+  echo "Using $version for $BUILDKITE_TEST_ENGINE_TEST_RUNNER"
+  [[ $version == "bktest v3.10.0+$BKTEST_COMMIT" ]]
+fi

@@ -1,4 +1,20 @@
+env:
+  BKTEST_COMMIT: "4d2bf9327097da8427af40bcaa43b8929a55a90b"
+  BUILDKITE_PLUGIN_TESTS_INSTALL_CLIENT: "false"
+
 steps:
+  - label: ":hammer_and_wrench: Build bktest from buildkite/bktest#265"
+    key: bktest-build
+    command: .buildkite/build-bktest
+    artifact_paths: "dist/bktest_*"
+    plugins:
+      - docker#v5.14.0:
+          image: "golang:1.27.3-bookworm"
+          environment:
+            - BKTEST_COMMIT
+
+  - wait
+
   - group: ":ruby: Ruby"
     steps:
       - label: ":rspec: RSpec"
