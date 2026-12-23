@@ -21,7 +21,7 @@ Copy this step into your pipeline:
   commands:
     - cd jest-otel
     - npm ci
-    - bktest run
+    - bash ../.buildkite/verify-jest-inputs.sh run
   env:
     BUILDKITE_TESTS_OTLP_RELAY: "true"
     BUILDKITE_TESTS_OTLP_RELAY_BATCHING: "true"

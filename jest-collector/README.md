@@ -23,7 +23,7 @@ Copy this step into your pipeline:
   commands:
     - cd jest-collector
     - npm ci
-    - bktest run
+    - bash ../.buildkite/verify-jest-inputs.sh run
   env:
     BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest-collector
   plugins:

@@ -22,7 +22,7 @@ Copy this step into your pipeline:
   commands:
     - cd jest
     - npm ci
-    - bktest run
+    - bash ../.buildkite/verify-jest-inputs.sh run
   plugins:
     - tests#v1.3.0:
         test-runner: jest

@@ -224,7 +224,7 @@ steps:
         commands:
           - cd jest
           - npm ci
-          - bktest run
+          - bash ../.buildkite/verify-jest-inputs.sh run
         plugins:
           - tests#v1.3.0:
               test-runner: jest
@@ -239,7 +239,7 @@ steps:
         commands:
           - cd jest-collector
           - npm ci
-          - bktest run
+          - bash ../.buildkite/verify-jest-inputs.sh run
         env:
           BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest-collector
         plugins:
@@ -258,7 +258,7 @@ steps:
         commands:
           - cd jest-otel
           - npm ci
-          - bktest run
+          - bash ../.buildkite/verify-jest-inputs.sh run
         env:
           BUILDKITE_TESTS_OTLP_RELAY: "true"
           BUILDKITE_TESTS_OTLP_RELAY_BATCHING: "true"
