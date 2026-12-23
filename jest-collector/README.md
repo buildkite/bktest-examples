@@ -23,7 +23,7 @@ Copy this step into your pipeline:
   commands:
     - cd jest-collector
     - npm ci
-    - bktest run
+    - python3 ../.buildkite/prove-jest-eligibility.py
   env:
     BUILDKITE_ANALYTICS_LOCATION_PREFIX: jest-collector
   plugins:
