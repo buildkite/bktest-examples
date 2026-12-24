@@ -6,6 +6,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "buildkite-test-collector": "1.16.1"
+    "buildkite-test-collector": "1.18.0-beta.1"
   }
 }
